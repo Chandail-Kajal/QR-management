@@ -25,7 +25,7 @@ interface UIState {
 export const useUIStore = create<UIState>()(
   persist(
     (set, get) => ({
-      theme: "system",
+      theme: "dark",
       setTheme: (theme) =>
         set({
           theme,

@@ -69,18 +69,16 @@ export function SegmentedControl<T extends string>({
 
       {hiddenOptions.length > 0 && (
         <DropdownMenu>
-          <DropdownMenuTrigger >
-            <button
-              className={cn(
-                "flex items-center gap-2 rounded-sm p-2 text-sm font-medium",
-                hiddenOptions.some(o => o.value === value)
-                  ? "bg-linear-120 from-purple-700 to-purple-500 text-white"
-                  : "text-text-secondary hover:bg-primary/5"
-              )}
-            >
-              More
-              <ChevronDown className="h-4 w-4" />
-            </button>
+          <DropdownMenuTrigger
+            className={cn(
+              "flex items-center gap-2 rounded-sm p-2 text-sm font-medium cursor-pointer",
+              hiddenOptions.some(o => o.value === value)
+                ? "bg-linear-120 from-purple-700 to-purple-500 text-white"
+                : "text-text-secondary hover:bg-primary/5"
+            )}
+          >
+            More
+            <ChevronDown className="h-4 w-4" />
           </DropdownMenuTrigger>
 
           <DropdownMenuContent align="end" className={"w-56"}>

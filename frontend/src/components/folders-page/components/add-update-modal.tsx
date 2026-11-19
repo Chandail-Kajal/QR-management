@@ -31,13 +31,9 @@ type FormValues = z.infer<typeof schema>;
 interface FolderDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-
   mode: "create" | "edit";
-
   initialName?: string;
-
   loading?: boolean;
-
   onSubmit: (values: FormValues) => Promise<void> | void;
 }
 
@@ -69,62 +65,75 @@ export function FolderDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border border-border/10 bg-surface shadow-card sm:max-w-md">
-        <DialogHeader className="space-y-1">
-          <DialogTitle className="text-text flex items-center gap-2 text-lg font-semibold">
-            {mode === "create" ? (
-              <FolderPlus className="text-secondary h-5 w-5" />
-            ) : (
-              <Pencil className="text-secondary h-5 w-5" />
-            )}
-            {mode === "create" ? "Create Folder" : "Rename Folder"}
-          </DialogTitle>
+      <DialogContent className="overflow-hidden border border-purple-500/30 bg-[#130b2e] p-0 text-slate-100 shadow-2xl shadow-purple-950/60 sm:max-w-md">
+        {/* Top accent gradient bar */}
+        <div className="h-1 w-full bg-linear-to-r from-purple-500 via-fuchsia-500 to-indigo-500" />
 
-          <DialogDescription className="text-text-secondary">
-            {mode === "create"
-              ? "Create a new folder to organize your QR codes."
-              : "Update the folder name."}
-          </DialogDescription>
-        </DialogHeader>
+        <div className="p-6">
+          <DialogHeader className="space-y-1.5 pb-4">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-purple-500/30 bg-purple-500/15 text-purple-300">
+                {mode === "create" ? (
+                  <FolderPlus className="h-5 w-5 text-fuchsia-400" />
+                ) : (
+                  <Pencil className="h-5 w-5 text-purple-300" />
+                )}
+              </div>
+              <DialogTitle className="text-lg font-bold text-white">
+                {mode === "create" ? "Create New Folder" : "Rename Folder"}
+              </DialogTitle>
+            </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-          <div className="flex flex-col gap-2">
-            <label
-              htmlFor="folder-name"
-              className="text-text text-sm font-medium"
-            >
-              Folder Name
-            </label>
+            <DialogDescription className="text-xs text-purple-200/60">
+              {mode === "create"
+                ? "Organize your dynamic QR codes inside dedicated collections."
+                : "Update the name of this folder collection."}
+            </DialogDescription>
+          </DialogHeader>
 
-            <Input
-              id="folder-name"
-              autoFocus
-              placeholder="Marketing"
-              className="border-border bg-background focus:border-secondary"
-              {...register("name")}
-            />
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 pt-2">
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="folder-name"
+                className="text-xs font-semibold uppercase tracking-wider text-purple-200/80"
+              >
+                Folder Name
+              </label>
 
-            {errors.name && (
-              <p className="text-destructive text-xs">{errors.name.message}</p>
-            )}
-          </div>
+              <Input
+                id="folder-name"
+                autoFocus
+                placeholder="e.g. Marketing Campaigns, Summer 2026..."
+                className="h-10 rounded-xl border border-purple-500/30 bg-[#0e0724] px-3.5 text-sm text-white placeholder:text-purple-300/40 focus:border-purple-400 focus:ring-1 focus:ring-purple-400"
+                {...register("name")}
+              />
 
-          <DialogFooter className="border-border mt-6 border-t pt-4">
-            <Button
-              type="button"
-              variant="outline"
-              className={"h-10"}
-              onClick={() => onOpenChange(false)}
-            >
-              Cancel
-            </Button>
+              {errors.name && (
+                <p className="text-xs font-medium text-rose-400">{errors.name.message}</p>
+              )}
+            </div>
 
-            <Button type="submit" className={"h-10"} disabled={loading}>
-              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {mode === "create" ? "Create Folder" : "Save Changes"}
-            </Button>
-          </DialogFooter>
-        </form>
+            <DialogFooter className="mt-6 flex items-center justify-end gap-2 border-t border-purple-900/40 pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                className="h-9 rounded-xl border-purple-500/25 bg-purple-950/40 text-purple-200 hover:bg-purple-900/50 hover:text-white"
+                onClick={() => onOpenChange(false)}
+              >
+                Cancel
+              </Button>
+
+              <Button
+                type="submit"
+                className="h-9 rounded-xl bg-linear-to-r from-purple-600 to-indigo-600 font-bold text-white shadow-lg shadow-purple-950/50 transition-all hover:opacity-95"
+                disabled={loading}
+              >
+                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {mode === "create" ? "Create Folder" : "Save Changes"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </div>
       </DialogContent>
     </Dialog>
   );

@@ -67,7 +67,7 @@ export const useDeleteUser = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id }: { id: number; data: TUpdateUserDTO }) =>
+    mutationFn: (id: number) =>
       deleteUser(id),
 
     onSuccess: () => {

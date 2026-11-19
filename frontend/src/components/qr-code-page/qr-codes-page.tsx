@@ -1,14 +1,11 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDebounce } from "use-debounce";
-import { TQRDTO, QRStatus, TCreateQRDTO } from "@/types";
-
-import { DataTable, DataTableColumn } from "@/components/data-table"; // Path to your new component
-import { QRStatusBadge } from "./components/qr-status-badge";
+import { TQRDTO, TCreateQRDTO } from "@/types";
 import { QRActionsDropdown } from "./components/qr-action-dropdown";
+import { QRPreviewModal } from "./components/qr-preview-modal";
 import { useFolderQRs, useQRs, useQrTypeCounts } from "@/hooks/use-qrs";
 import { QrModalForm } from "./components/add-update-modal";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -19,10 +16,24 @@ import {
   updateQr,
 } from "@/services/qr.service";
 import { toast } from "sonner";
-import { SegmentedControl } from "@/components/segmented-control";
 import { getQRTypeIcon } from "@/lib/preview-type-icon";
-import { QrCode } from "lucide-react";
-import { Toolbar } from "@/components/toolbar";
+import {
+  ArrowUpDown,
+  BarChart2,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Eye,
+  FolderOpen,
+  LayoutGrid,
+  List,
+  Plus,
+  QrCode,
+  Search,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { BreadcrumbItem, useUIStore } from "@/stores/ui.store";
 import { useRouter } from "next/navigation";
 import { getFolderByName } from "@/services/folder.service";
@@ -32,30 +43,32 @@ import { useAuthStore } from "@/stores/auth.store";
 import { useUserById } from "@/hooks/use-users";
 import clsx from "clsx";
 import { Switch } from "../ui/switch";
-import { Field, FieldLabel } from "../ui/field";
 
-const TYPE_COLORS: Record<string, { bg: string; text: string }> = {
-  URL: { bg: "bg-primary/10", text: "text-primary" },
-  TEXT: { bg: "bg-secondary/10", text: "text-secondary" },
-  EMAIL: { bg: "bg-info/10", text: "text-info" },
-  PHONE: { bg: "bg-success/10", text: "text-success" },
-  SMS: { bg: "bg-warning/10", text: "text-warning" },
-  WHATSAPP: { bg: "bg-success/10", text: "text-success" },
-  WIFI: { bg: "bg-primary/10", text: "text-primary" },
-  VCARD: { bg: "bg-warning/10", text: "text-warning" },
-  FILE: { bg: "bg-text-secondary/10", text: "text-text-secondary" },
-  GOOGLE_REVIEW: { bg: "bg-warning/10", text: "text-warning" },
-  INSTAGRAM: { bg: "bg-accent/10", text: "text-accent" },
-  FACEBOOK: { bg: "bg-info/10", text: "text-info" },
-  LINKEDIN: { bg: "bg-info/10", text: "text-info" },
-  X: { bg: "bg-text/10", text: "text-text" },
-  YOUTUBE: { bg: "bg-danger/10", text: "text-danger" },
-  TIKTOK: { bg: "bg-accent/10", text: "text-accent" },
-  SOCIAL: { bg: "bg-secondary/10", text: "text-secondary" },
+const TYPE_STYLES: Record<string, string> = {
+  URL: "bg-purple-500/15 text-purple-300 border-purple-500/25",
+  TEXT: "bg-indigo-500/15 text-indigo-300 border-indigo-500/25",
+  EMAIL: "bg-sky-500/15 text-sky-300 border-sky-500/25",
+  PHONE: "bg-emerald-500/15 text-emerald-300 border-emerald-500/25",
+  SMS: "bg-amber-500/15 text-amber-300 border-amber-500/25",
+  WHATSAPP: "bg-emerald-500/15 text-emerald-300 border-emerald-500/25",
+  WIFI: "bg-violet-500/15 text-violet-300 border-violet-500/25",
+  VCARD: "bg-amber-500/15 text-amber-300 border-amber-500/25",
+  FILE: "bg-slate-500/20 text-slate-300 border-slate-500/30",
+  GOOGLE_REVIEW: "bg-yellow-500/15 text-yellow-300 border-yellow-500/25",
+  INSTAGRAM: "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/25",
+  FACEBOOK: "bg-blue-500/15 text-blue-300 border-blue-500/25",
+  LINKEDIN: "bg-sky-500/15 text-sky-300 border-sky-500/25",
+  X: "bg-slate-500/20 text-slate-200 border-slate-500/30",
+  YOUTUBE: "bg-rose-500/15 text-rose-300 border-rose-500/25",
+  TIKTOK: "bg-pink-500/15 text-pink-300 border-pink-500/25",
+  SOCIAL: "bg-purple-500/15 text-purple-300 border-purple-500/25",
 };
 
-function getTypeColors(type: string) {
-  return TYPE_COLORS[type] ?? { bg: "bg-primary/10", text: "text-primary" };
+function getTypeStyle(type: string) {
+  return (
+    TYPE_STYLES[type] ??
+    "bg-purple-500/15 text-purple-300 border-purple-500/25"
+  );
 }
 
 function getContentPreview(qr: TQRDTO) {
@@ -100,6 +113,10 @@ function getContentPreview(qr: TQRDTO) {
   }
 }
 
+type SortKey = "newest" | "scans" | "name";
+type StatusFilter = "all" | "active" | "inactive";
+type ViewMode = "table" | "grid";
+
 export function QRsPage({
   folderName,
   userId,
@@ -112,23 +129,30 @@ export function QRsPage({
   const [limit, setLimit] = useState(10);
   const [search, setSearch] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
-  const [type, setType] = useState<string | undefined>(undefined);
+  const [type, setType] = useState<string>(() => {
+    if (typeof window === "undefined") return "all";
+    return new URLSearchParams(window.location.search).get("type") ?? "all";
+  });
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [sortBy, setSortBy] = useState<SortKey>("newest");
+  const [viewMode, setViewMode] = useState<ViewMode>("table");
+  const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [previewQr, setPreviewQr] = useState<TQRDTO | null>(null);
   const [folderSearch, setFolderSearch] = useState<string>("");
   const [debouncedFolderSearch] = useDebounce(folderSearch, 500);
-  const [debouncedSearch] = useDebounce(search, 500);
+  const [debouncedSearch] = useDebounce(search, 400);
   const [editValues, setEditValues] = useState<TQRDTO | null>(null);
+
   const queryClient = useQueryClient();
   const { user } = useAuthStore();
+  const router = useRouter();
+
+  const isAdmin = user?.role === "ADMIN";
+  const decodedFolderName = folderName ? decodeURIComponent(folderName) : "";
 
   const { data: userDetails } = useUserById(userId, !!userId);
 
-  const router = useRouter();
-
-  const {
-    data: folder,
-    isLoading: _,
-    isError: __,
-  } = useQuery({
+  const { data: folder } = useQuery({
     queryKey: [`folders/${folderName}`],
     queryFn: async () => getFolderByName({ name: folderName as string }),
     enabled: !!folderName,
@@ -138,13 +162,15 @@ export function QRsPage({
     folderId: folder?.id,
     userId,
   });
+
   const folderOptions = useFolderOptions(debouncedFolderSearch, !folderName);
 
   const folderQRs = useFolderQRs(
     {
       page,
+      limit,
       search: debouncedSearch,
-      ...(type != "all" && { type }),
+      ...(type !== "all" && { type }),
     },
     {
       folderId: folder?.id as number,
@@ -157,34 +183,34 @@ export function QRsPage({
     {
       page,
       search: debouncedSearch,
-      ...(type != "all" && { type }),
+      ...(type !== "all" && { type }),
     },
     !folderName,
   );
 
-  const { data, isLoading } = (folderName ? folderQRs : allQRs) || [];
+  const { data, isLoading } = folderName ? folderQRs : allQRs;
 
   useEffect(() => {
     const crumbs = [];
     if (folderName && !userId) {
       crumbs.push({ label: "Folders", href: "/admin/folders" });
-      crumbs.push({ label: decodeURI(folderName) as string, href: "" });
+      crumbs.push({ label: decodedFolderName, href: "" });
     } else if (folderName && userId) {
       crumbs.push({ label: "Users", href: "/admin/users" });
       crumbs.push({
-        label: userDetails?.name,
+        label: userDetails?.name ?? "User",
         href: `/admin/users/${userId}/folders`,
       });
       crumbs.push({
-        label: decodeURI(folderName),
+        label: decodedFolderName,
         href: `/admin/users/${userId}/folders/${folderName}`,
       });
     } else {
-      crumbs.push({ label: "All Qr Codes", href: "/admin/qr-codes" });
+      crumbs.push({ label: "All QR Codes", href: "/admin/qr-codes" });
     }
 
     setBreadcrumbs(crumbs as BreadcrumbItem[]);
-  }, [setBreadcrumbs, folderName, userId, userDetails, folder]);
+  }, [setBreadcrumbs, folderName, decodedFolderName, userId, userDetails]);
 
   const mutation = useMutation({
     mutationFn: async (formData: TCreateQRDTO) => {
@@ -205,7 +231,7 @@ export function QRsPage({
     onError: (err) => toast.error(`Error: ${err.message}`),
     onSuccess: () => {
       toast.success(
-        editValues ? "QR updated successfully" : "QR created successfully",
+        editValues ? "QR code updated successfully" : "QR code created successfully",
       );
       setCreateOpen(false);
       setEditValues(null);
@@ -220,8 +246,7 @@ export function QRsPage({
     mutationFn: changeStatus,
     onError: (err) => toast.error(`Error: ${err.message}`),
     onSuccess: () => {
-      toast.success("QR Status changed successfully");
-      setCreateOpen(false);
+      toast.success("QR status updated");
       queryClient.invalidateQueries({
         queryKey: [folderName ? `qrs/${folder?.id}` : "qrs"],
       });
@@ -233,8 +258,7 @@ export function QRsPage({
     mutationFn: deleteQR,
     onError: (err) => toast.error(`Error: ${err.message}`),
     onSuccess: () => {
-      toast.success("QR Deleted successfully");
-      setCreateOpen(false);
+      toast.success("QR code deleted");
       queryClient.invalidateQueries({
         queryKey: [folderName ? `qrs/${folder?.id}` : "qrs"],
       });
@@ -251,276 +275,960 @@ export function QRsPage({
     deleteMutation.mutate(id);
   };
 
-  const columns: DataTableColumn<TQRDTO>[] = [
-    {
-      label: "QR Details",
-      dataIndex: "name",
-      className: "pl-5",
-      render: (_, qr) => {
-        const colors = getTypeColors(qr.type);
-        const Icon = getQRTypeIcon(qr.type);
-        return (
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-3">
-              <div
-                className={`flex h-9 w-9 items-center justify-center rounded-lg shrink-0 ${colors.bg} ${colors.text}`}
-              >
-                <Icon size={20} />
-              </div>
-              <div>
-                <p className="text-text font-semibold text-sm tracking-tight">
-                  {qr.name}
-                </p>
-                <p className="text-text-muted text-[10px] uppercase tracking-wider mt-0.5">
-                  {qr.type.replaceAll("_", " ")}
-                </p>
-              </div>
-            </div>
-            <p className="text-text-secondary max-w-87.5 truncate text-xs">
-              {getContentPreview(qr)}
-            </p>
-            <div className="inline-flex w-fit rounded-md px-2 py-0.5 bg-background-secondary border border-border-light">
-              <span className="text-text-secondary font-mono text-[10px] uppercase tracking-wider">
-                {qr.token}
-              </span>
-            </div>
-          </div>
-        );
-      },
-    },
-    {
-      label: "Status",
-      dataIndex: "isActive",
-      render: (status) => (
-        <div className="inline-flex">
-          <div
-            className={clsx(
-              "text-xs rounded-full px-2 py-0.5 border",
-              status
-                ? "bg-success/10 border-success text-success font-semibold"
-                : "bg-red-400 ",
-            )}
-          >
-            {status ? "Active" : "Inactive"}
-          </div>
-        </div>
-      ),
-    },
-    {
-      label: "Scans",
-      dataIndex: "scanCount",
-      render: (count) => (
-        <span className="text-sm font-bold font-mono text-success">
-          {Number(count).toLocaleString()}
-        </span>
-      ),
-    },
-    {
-      label: "Created",
-      dataIndex: "createdAt",
-      render: (date) => (
-        <span className="text-xs font-semibold text-white">
-          {new Date(date).toLocaleDateString(undefined, {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
-          })}
-        </span>
-      ),
-    },
+  const goToAnalytics = (qrId: number | string) => {
+    router.push(
+      folderName
+        ? `/admin/folders/${folderName}/analytics/${qrId}`
+        : `/admin/qr-codes/${qrId}/analytics`,
+    );
+  };
 
-    {
-      label: "Change Status",
-      dataIndex: "isActive",
-      hidden: user!.role == "USER",
-      render: (status, record) => (
-        <div className="inline-flex">
-          <Field orientation="horizontal" className="w-fit items-center gap-2">
-            <Switch
-              id={`switch-${record.id}`}
-              checked={status}
-              className={clsx(
-                "transition-colors",
-                status
-                  ? "!bg-emerald-500 data-[state=checked]:!bg-emerald-500"
-                  : "!bg-red-200 hover:!bg-red-300 data-[state=unchecked]:!bg-red-200"
-              )}
-              onCheckedChange={(checked) => {
-                statusMutation.mutate({
-                  id: record.id,
-                  isActive: checked,
-                });
-              }}
-            />
-            <FieldLabel
-              htmlFor={`switch-${record.id}`}
-              className={clsx(
-                "text-xs font-medium cursor-pointer select-none",
-                status ? "text-emerald-600" : "text-red-500"
-              )}
-            >
-              {status ? "Deactivate" : "Activate"}
-            </FieldLabel>
-          </Field>
-        </div>
-      ),
-    },
+  const handleCopyShortUrl = async (qr: TQRDTO) => {
+    const url = `${window.location.origin}/r/${qr.token}`;
+    await navigator.clipboard.writeText(url);
+    setCopiedId(qr.id);
+    toast.success("QR redirect link copied");
+    setTimeout(() => {
+      setCopiedId((prev) => (prev === qr.id ? null : prev));
+    }, 1800);
+  };
 
-    {
-      label: "",
-      dataIndex: "actions",
-      className: "pr-5 text-right w-14",
-      render: (_, qr) => (
-        <div className="flex justify-end opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-          <QRActionsDropdown
-            onAnalytics={() =>
-              router.push(
-                folderName
-                  ? `/admin/folders/${folderName}/analytics/${qr.id}`
-                  : `/admin/qr-codes/${qr.id}/analytics`,
-              )
-            }
-            qr={qr}
-            onEdit={onEdit}
-            onDelete={onDelete}
-          />
-        </div>
-      ),
-    },
-  ];
+  const rawItems = useMemo(() => data?.items ?? [], [data]);
 
-  if (isLoading) {
-    return <div className="p-6 text-sm text-text-secondary">Loading...</div>;
-  }
+  const pageStats = useMemo(() => {
+    const active = rawItems.filter((q) => q.isActive).length;
+    const inactive = rawItems.length - active;
+    const scans = rawItems.reduce((sum, q) => sum + Number(q.scanCount || 0), 0);
+    return { active, inactive, scans };
+  }, [rawItems]);
+
+  const visibleItems = useMemo(() => {
+    const filtered = rawItems.filter((qr) => {
+      if (statusFilter === "active") return qr.isActive;
+      if (statusFilter === "inactive") return !qr.isActive;
+      return true;
+    });
+
+    return [...filtered].sort((a, b) => {
+      if (sortBy === "scans") {
+        return Number(b.scanCount || 0) - Number(a.scanCount || 0);
+      }
+      if (sortBy === "name") {
+        return a.name.localeCompare(b.name);
+      }
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+  }, [rawItems, statusFilter, sortBy]);
+
+  const maxScansInView = useMemo(
+    () => Math.max(1, ...visibleItems.map((q) => Number(q.scanCount || 0))),
+    [visibleItems],
+  );
+
+  const totalCount = useMemo(
+    () => typeCountArray.reduce((acc, curr) => acc + curr.count, 0),
+    [typeCountArray],
+  );
 
   const paginationInfo = {
-    page: page,
-    limit: limit,
-    totalItems: data?.pagination?.totalItems ?? data?.items?.length ?? 0,
+    page,
+    limit,
+    totalItems: data?.pagination?.totalItems ?? rawItems.length,
     totalPages: data?.pagination?.totalPages ?? 1,
   };
 
-  const emptyStatePlaceholder = (
-    <div className="relative overflow-hidden rounded-xl bg-surface p-12 text-center flex flex-col items-center justify-center min-h-70 group">
-      <div className="flex h-14 w-14 items-center justify-center rounded-xl mb-4 bg-background-secondary border border-border text-secondary transition-transform duration-200 group-hover:scale-105">
-        <QrCode className="h-6 w-6" strokeWidth={1.5} />
-      </div>
-      <h3 className="text-text text-sm font-semibold tracking-tight mb-1.5">
-        No codes generated yet
-      </h3>
-      <p className="text-text-secondary text-xs max-w-60 leading-relaxed">
-        Create your first QR code to start tracking scans and analytics.
-      </p>
-    </div>
-  );
+  const canCreateHere = Boolean(folderName && folder);
 
-  const totalCount = typeCountArray?.reduce((acc, curr) => acc + curr.count, 0);
   return (
-    <main className="flex-1 transition-colors duration-150 flex flex-col gap-4 pb-20">
-      <Breadcrumbs />
-      <Toolbar
-        bottomAddon={
-          <SegmentedControl
-            maxItems={6}
-            options={[
-              {
-                label: (
-                  <SegmentLabel
-                    label="All"
-                    count={totalCount || 0}
-                    isActive={type === "all"}
-                  />
-                ),
-                value: "all",
-              },
-              ...(typeCountArray?.map((ob) => ({
-                label: (
-                  <SegmentLabel
-                    label={ob.type}
-                    count={ob.count}
-                    isActive={type === ob.type}
-                  />
-                ),
-                value: ob.type,
-              })) as { label: string | React.ReactElement; value: string }[]),
-            ]}
-            value={type ?? "all"}
-            onChange={(val) => setType(val as QRStatus)}
-          />
-        }
-        createLabel="New QR"
-        searchQuery={search}
-        onSearchChange={setSearch}
-        onCreate={
-          (user?.role === "USER" && folder) ||
-            (user?.role === "ADMIN" && userId && folderName)
-            ? () => setCreateOpen(true)
-            : undefined
-        }
-      />
+    <div className="-m-6 min-h-[calc(100%+3rem)] bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] p-6 text-slate-100 selection:bg-purple-500/30 selection:text-purple-200">
+      <div className="w-full space-y-6 pb-16">
+        <Breadcrumbs variant="dark" />
 
-      <DataTable
-        columns={columns}
-        data={data?.items ?? []}
-        pagination={paginationInfo}
-        onNext={setPage}
-        onPrev={setPage}
-        onLimitChange={setLimit}
-        emptyState={emptyStatePlaceholder}
-      />
+        {/* ================= HERO HEADER (Rich Dark-Purple Theme) ================= */}
+        <section className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-6">
+          <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-purple-600/20 blur-3xl" />
+          <div className="pointer-events-none absolute -left-20 -bottom-24 h-56 w-56 rounded-full bg-indigo-600/20 blur-3xl" />
 
-      <QrModalForm
-        open={createOpen}
-        onOpenChange={(val) => {
-          if (!val) {
-            setCreateOpen(false);
-            setEditValues(null);
-          }
-        }}
-        showFolderOptions={!folderName && user?.role !== "ADMIN"}
-        onFolderSearch={setFolderSearch}
-        folderOptions={folderOptions.data as { label: string; value: number }[]}
-        folderSearchQuery={folderSearch}
-        folderSearchLoading={folderOptions.isLoading}
-        mode={editValues ? "edit" : "create"}
-        initialData={
-          editValues
-            ? {
-              folderId: folderName ? folder?.id : undefined,
-              name: editValues.name,
-              content: editValues.content,
-              isActive: editValues.isActive,
-              type: editValues.type,
-              scanLimit: editValues.scanCount || undefined,
+          <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-purple-500/15 px-3 py-1 text-xs font-medium text-purple-300">
+                {folderName ? (
+                  <>
+                    <FolderOpen className="h-3.5 w-3.5 text-fuchsia-400" />
+                    <span>Folder Collection</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="h-3.5 w-3.5 text-fuchsia-400" />
+                    <span>QR Library</span>
+                  </>
+                )}
+              </div>
+
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                {folderName ? (
+                  <>
+                    Folder:{" "}
+                    <span className="bg-linear-to-r from-purple-400 via-fuchsia-400 to-indigo-400 bg-clip-text text-transparent">
+                      {decodedFolderName}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    All{" "}
+                    <span className="bg-linear-to-r from-purple-400 via-fuchsia-400 to-indigo-400 bg-clip-text text-transparent">
+                      QR Codes
+                    </span>
+                  </>
+                )}
+              </h1>
+
+              <p className="text-sm text-purple-200/70">
+                {folderName
+                  ? "Preview, share, toggle status, or create new dynamic QR codes inside this folder."
+                  : "Browse, filter, preview, and monitor every dynamic QR code across your workspace."}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              {canCreateHere ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditValues(null);
+                    setCreateOpen(true);
+                  }}
+                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-linear-to-r from-purple-600 to-indigo-600 px-5 text-xs font-bold text-white shadow-lg shadow-purple-950/50 transition-all hover:opacity-95 hover:-translate-y-0.5 cursor-pointer"
+                >
+                  <Plus className="h-4 w-4" />
+                  Create New QR
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => router.push("/admin/folders")}
+                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-linear-to-r from-purple-600 to-indigo-600 px-5 text-xs font-bold text-white shadow-lg shadow-purple-950/50 transition-all hover:opacity-95 hover:-translate-y-0.5 cursor-pointer"
+                >
+                  <FolderOpen className="h-4 w-4" />
+                  Open Folders to Create QR
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Interactive Quick Stats Strip */}
+          <div className="relative mt-5 pt-5 border-t border-purple-900/35 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <button
+              type="button"
+              onClick={() => setStatusFilter("all")}
+              className={clsx(
+                "rounded-xl border px-3.5 py-2.5 text-left transition cursor-pointer",
+                statusFilter === "all"
+                  ? "border-purple-500/50 bg-purple-500/20"
+                  : "border-purple-900/40 bg-[#130b2c]/80 hover:border-purple-500/40 hover:bg-[#1a0f3a]",
+              )}
+            >
+              <p className="text-[11px] uppercase tracking-wider text-purple-200/60">
+                Total QR Codes
+              </p>
+              <p className="mt-0.5 text-lg font-bold tabular-nums text-white">
+                {paginationInfo.totalItems.toLocaleString()}
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setStatusFilter((s) => (s === "active" ? "all" : "active"))
+              }
+              className={clsx(
+                "rounded-xl border px-3.5 py-2.5 text-left transition cursor-pointer",
+                statusFilter === "active"
+                  ? "border-emerald-500/50 bg-emerald-500/15"
+                  : "border-purple-900/40 bg-[#130b2c]/80 hover:border-purple-500/40 hover:bg-[#1a0f3a]",
+              )}
+            >
+              <p className="text-[11px] uppercase tracking-wider text-purple-200/60">
+                Active (Page)
+              </p>
+              <p className="mt-0.5 text-lg font-bold tabular-nums text-emerald-400">
+                {pageStats.active}
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setStatusFilter((s) => (s === "inactive" ? "all" : "inactive"))
+              }
+              className={clsx(
+                "rounded-xl border px-3.5 py-2.5 text-left transition cursor-pointer",
+                statusFilter === "inactive"
+                  ? "border-rose-500/50 bg-rose-500/15"
+                  : "border-purple-900/40 bg-[#130b2c]/80 hover:border-purple-500/40 hover:bg-[#1a0f3a]",
+              )}
+            >
+              <p className="text-[11px] uppercase tracking-wider text-purple-200/60">
+                Inactive (Page)
+              </p>
+              <p className="mt-0.5 text-lg font-bold tabular-nums text-rose-400">
+                {pageStats.inactive}
+              </p>
+            </button>
+
+            <div className="rounded-xl border border-purple-900/40 bg-[#130b2c]/80 px-3.5 py-2.5">
+              <p className="text-[11px] uppercase tracking-wider text-purple-200/60">
+                Scans (Page)
+              </p>
+              <p className="mt-0.5 text-lg font-bold tabular-nums text-purple-300">
+                {pageStats.scans.toLocaleString()}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ================= INTERACTIVE FILTER & CONTROL BAR (Rich Dark-Purple Theme) ================= */}
+        <section className="rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-4 space-y-4">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            {/* Search */}
+            <div className="relative flex-1 max-w-md">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-purple-400/50" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Search by QR name or token..."
+                className="h-10 w-full rounded-xl border border-purple-900/50 bg-[#120a2a] pl-10 pr-9 text-sm text-slate-100 placeholder:text-purple-300/40 outline-none transition focus:border-purple-400 focus:ring-2 focus:ring-purple-500/20"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setPage(1);
+                  }}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-purple-300/60 hover:text-white cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
+            {/* Right Controls: Status + Sort + View Mode */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Status Filter Pills */}
+              <div className="inline-flex rounded-xl border border-purple-900/40 bg-[#120a2a] p-1">
+                {(["all", "active", "inactive"] as StatusFilter[]).map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setStatusFilter(st)}
+                    className={clsx(
+                      "px-3 py-1 rounded-lg text-xs font-semibold capitalize transition cursor-pointer",
+                      statusFilter === st
+                        ? "bg-linear-to-r from-purple-600 to-indigo-600 text-white"
+                        : "text-purple-200/60 hover:text-white",
+                    )}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+
+              {/* Sort Pills */}
+              <div className="inline-flex items-center rounded-xl border border-purple-900/40 bg-[#120a2a] p-1">
+                <span className="hidden sm:inline-flex items-center gap-1 px-2 text-[11px] font-medium text-purple-300/60">
+                  <ArrowUpDown className="h-3 w-3" /> Sort:
+                </span>
+                {(
+                  [
+                    { id: "newest", label: "Newest" },
+                    { id: "scans", label: "Scans" },
+                    { id: "name", label: "Name" },
+                  ] as { id: SortKey; label: string }[]
+                ).map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setSortBy(s.id)}
+                    className={clsx(
+                      "px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer",
+                      sortBy === s.id
+                        ? "bg-[#20144a] text-purple-300"
+                        : "text-purple-200/60 hover:text-white",
+                    )}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Table / Grid Switcher */}
+              <div className="inline-flex rounded-xl border border-purple-900/40 bg-[#120a2a] p-1">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("table")}
+                  title="Table layout"
+                  className={clsx(
+                    "flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer",
+                    viewMode === "table"
+                      ? "bg-linear-to-r from-purple-600 to-indigo-600 text-white"
+                      : "text-purple-200/60 hover:text-white",
+                  )}
+                >
+                  <List className="h-3.5 w-3.5" />
+                  Table
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("grid")}
+                  title="Card grid layout"
+                  className={clsx(
+                    "flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer",
+                    viewMode === "grid"
+                      ? "bg-linear-to-r from-purple-600 to-indigo-600 text-white"
+                      : "text-purple-200/60 hover:text-white",
+                  )}
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" />
+                  Grid
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive QR Format Filter Chips */}
+          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-purple-900/35">
+            <button
+              type="button"
+              onClick={() => {
+                setType("all");
+                setPage(1);
+              }}
+              className={clsx(
+                "inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer",
+                type === "all"
+                  ? "bg-linear-to-r from-purple-600 to-indigo-600 border-transparent text-white shadow-md shadow-purple-950/40"
+                  : "border-purple-900/40 bg-[#130b2c]/80 text-purple-200/80 hover:border-purple-500/40 hover:bg-[#1e1346] hover:text-white",
+              )}
+            >
+              <span>All Formats</span>
+              <span
+                className={clsx(
+                  "rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
+                  type === "all"
+                    ? "bg-white/20 text-white"
+                    : "bg-[#20144a] text-purple-300",
+                )}
+              >
+                {totalCount}
+              </span>
+            </button>
+
+            {typeCountArray.map((ob) => {
+              const active = type === ob.type;
+              return (
+                <button
+                  key={ob.type}
+                  type="button"
+                  onClick={() => {
+                    setType(ob.type);
+                    setPage(1);
+                  }}
+                  className={clsx(
+                    "inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer",
+                    active
+                      ? "bg-linear-to-r from-purple-600 to-indigo-600 border-transparent text-white shadow-md shadow-purple-950/40"
+                      : "border-purple-900/40 bg-[#130b2c]/80 text-purple-200/80 hover:border-purple-500/40 hover:bg-[#1e1346] hover:text-white",
+                  )}
+                >
+                  <span>{ob.type.replaceAll("_", " ")}</span>
+                  <span
+                    className={clsx(
+                      "rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
+                      active
+                        ? "bg-white/20 text-white"
+                        : "bg-[#20144a] text-purple-300",
+                    )}
+                  >
+                    {ob.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ================= MAIN CONTENT (TABLE OR GRID) ================= */}
+        {isLoading ? (
+          <div className="space-y-3 animate-pulse">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="h-20 rounded-2xl border border-purple-900/30 bg-[#17103a]/50"
+              />
+            ))}
+          </div>
+        ) : visibleItems.length === 0 ? (
+          <div className="rounded-2xl border border-purple-500/20 bg-[#17103a]/60 p-14 text-center flex flex-col items-center justify-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl mb-4 bg-linear-to-br from-purple-600/20 to-indigo-600/20 border border-purple-500/30 text-purple-400">
+              <QrCode className="h-7 w-7" strokeWidth={1.6} />
+            </div>
+            <h3 className="text-base font-bold text-white mb-1.5">
+              No QR codes match your current view
+            </h3>
+            <p className="text-xs text-purple-200/60 max-w-sm leading-relaxed mb-5">
+              {search || type !== "all" || statusFilter !== "all"
+                ? "Try clearing your search query or filters to see more QR codes."
+                : "Create your first dynamic QR code to start tracking scans and analytics."}
+            </p>
+            <div className="flex items-center gap-2.5">
+              {(search || type !== "all" || statusFilter !== "all") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setType("all");
+                    setStatusFilter("all");
+                    setPage(1);
+                  }}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-purple-900/40 bg-[#120a2a] px-4 text-xs font-semibold text-purple-200 hover:border-purple-500/40 cursor-pointer"
+                >
+                  Reset Filters
+                </button>
+              )}
+              {canCreateHere && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditValues(null);
+                    setCreateOpen(true);
+                  }}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-linear-to-r from-purple-600 to-indigo-600 px-4 text-xs font-bold text-white cursor-pointer"
+                >
+                  <Plus className="h-4 w-4" />
+                  Create New QR
+                </button>
+              )}
+            </div>
+          </div>
+        ) : viewMode === "table" ? (
+          /* ================= ENHANCED INTERACTIVE FULL-WIDTH TABLE ================= */
+          <section className="overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 shadow-2xl shadow-purple-950/25">
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-purple-900/40 bg-[#160d38]/90 text-[11px] font-semibold uppercase tracking-wider text-purple-200/70">
+                    <th className="py-3.5 pl-5 pr-4">
+                      <button
+                        type="button"
+                        onClick={() => setSortBy("name")}
+                        className={clsx(
+                          "inline-flex items-center gap-1.5 hover:text-white transition cursor-pointer",
+                          sortBy === "name" && "text-purple-300",
+                        )}
+                      >
+                        QR Code
+                        <ArrowUpDown className="h-3 w-3" />
+                      </button>
+                    </th>
+                    <th className="py-3.5 px-4">Status</th>
+                    <th className="py-3.5 px-4">
+                      <button
+                        type="button"
+                        onClick={() => setSortBy("scans")}
+                        className={clsx(
+                          "inline-flex items-center gap-1.5 hover:text-white transition cursor-pointer",
+                          sortBy === "scans" && "text-purple-300",
+                        )}
+                      >
+                        Scans
+                        <ArrowUpDown className="h-3 w-3" />
+                      </button>
+                    </th>
+                    <th className="py-3.5 px-4">
+                      <button
+                        type="button"
+                        onClick={() => setSortBy("newest")}
+                        className={clsx(
+                          "inline-flex items-center gap-1.5 hover:text-white transition cursor-pointer",
+                          sortBy === "newest" && "text-purple-300",
+                        )}
+                      >
+                        Created
+                        <ArrowUpDown className="h-3 w-3" />
+                      </button>
+                    </th>
+                    <th className="py-3.5 pl-4 pr-5 text-right">Actions</th>
+                  </tr>
+                </thead>
+
+                <tbody className="divide-y divide-purple-900/30">
+                  {visibleItems.map((qr) => {
+                    const Icon = getQRTypeIcon(qr.type);
+                    const scanNum = Number(qr.scanCount || 0);
+                    const scanBarPct = Math.max(
+                      4,
+                      Math.round((scanNum / maxScansInView) * 100),
+                    );
+                    const isCopied = copiedId === qr.id;
+
+                    return (
+                      <tr
+                        key={qr.id}
+                        className="group transition-colors duration-150 hover:bg-[#1f1349]/50"
+                      >
+                        {/* QR Details */}
+                        <td className="py-4 pl-5 pr-4 max-w-md">
+                          <div className="flex items-start gap-3.5">
+                            <button
+                              type="button"
+                              onClick={() => setPreviewQr(qr)}
+                              title="Click to preview QR code"
+                              className={clsx(
+                                "mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl border shrink-0 transition-transform duration-200 hover:scale-105 cursor-pointer",
+                                getTypeStyle(qr.type),
+                              )}
+                            >
+                              <Icon className="h-5 w-5" />
+                            </button>
+
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setPreviewQr(qr)}
+                                  className="text-sm font-semibold text-white hover:text-purple-300 transition truncate text-left cursor-pointer"
+                                >
+                                  {qr.name}
+                                </button>
+                                <span
+                                  className={clsx(
+                                    "rounded-md border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider",
+                                    getTypeStyle(qr.type),
+                                  )}
+                                >
+                                  {qr.type.replaceAll("_", " ")}
+                                </span>
+                              </div>
+
+                              <p className="mt-1 truncate text-xs text-purple-200/60 max-w-sm">
+                                {getContentPreview(qr)}
+                              </p>
+
+                              <button
+                                type="button"
+                                onClick={() => handleCopyShortUrl(qr)}
+                                title="Click to copy short redirect URL"
+                                className="mt-1.5 inline-flex items-center gap-1.5 rounded-md border border-purple-900/40 bg-[#120a2a] px-2 py-0.5 text-[11px] font-mono text-purple-300/70 transition hover:border-purple-500/40 hover:bg-[#1e1346] hover:text-purple-200 cursor-pointer"
+                              >
+                                <span>/r/{qr.token}</span>
+                                {isCopied ? (
+                                  <Check className="h-3 w-3 text-emerald-400" />
+                                ) : (
+                                  <Copy className="h-3 w-3 opacity-70" />
+                                )}
+                              </button>
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* Status + Inline Admin Switch */}
+                        <td className="py-4 px-4 whitespace-nowrap">
+                          <div className="flex items-center gap-3">
+                            <span
+                              className={clsx(
+                                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold",
+                                qr.isActive
+                                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                                  : "border-rose-500/30 bg-rose-500/10 text-rose-400",
+                              )}
+                            >
+                              <span
+                                className={clsx(
+                                  "h-1.5 w-1.5 rounded-full",
+                                  qr.isActive ? "bg-emerald-400" : "bg-rose-400",
+                                )}
+                              />
+                              {qr.isActive ? "Active" : "Inactive"}
+                            </span>
+
+                            {isAdmin && (
+                              <Switch
+                                id={`switch-${qr.id}`}
+                                checked={qr.isActive}
+                                aria-label={`Toggle ${qr.name} status`}
+                                className={clsx(
+                                  "transition-colors",
+                                  qr.isActive
+                                    ? "!bg-emerald-500 data-[state=checked]:!bg-emerald-500"
+                                    : "!bg-[#281c50] data-[state=unchecked]:!bg-[#281c50]",
+                                )}
+                                onCheckedChange={(checked) => {
+                                  statusMutation.mutate({
+                                    id: qr.id,
+                                    isActive: checked,
+                                  });
+                                }}
+                              />
+                            )}
+                          </div>
+                        </td>
+
+                        {/* Scans + Visual Progress */}
+                        <td className="py-4 px-4 whitespace-nowrap">
+                          <div className="w-28 space-y-1.5">
+                            <div className="flex items-baseline justify-between gap-2 tabular-nums">
+                              <span className="text-sm font-bold text-white">
+                                {scanNum.toLocaleString()}
+                              </span>
+                              {qr.scanLimit ? (
+                                <span className="text-[10px] text-purple-300/50">
+                                  / {qr.scanLimit.toLocaleString()}
+                                </span>
+                              ) : (
+                                <span className="text-[10px] text-purple-300/50">
+                                  scans
+                                </span>
+                              )}
+                            </div>
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#110a26]">
+                              <div
+                                className="h-full rounded-full bg-linear-to-r from-purple-500 via-fuchsia-500 to-indigo-500 transition-all duration-500"
+                                style={{ width: `${scanBarPct}%` }}
+                              />
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* Created Date */}
+                        <td className="py-4 px-4 whitespace-nowrap">
+                          <span className="text-xs font-medium text-purple-200/70">
+                            {new Date(qr.createdAt).toLocaleDateString(
+                              undefined,
+                              {
+                                year: "numeric",
+                                month: "short",
+                                day: "numeric",
+                              },
+                            )}
+                          </span>
+                        </td>
+
+                        {/* Always-Visible Interactive Actions */}
+                        <td className="py-4 pl-4 pr-5 whitespace-nowrap text-right">
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setPreviewQr(qr)}
+                              title="Preview & Download QR"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-purple-900/40 bg-[#18103c] text-purple-300 transition hover:border-purple-500/45 hover:bg-purple-600/20 hover:text-white cursor-pointer"
+                            >
+                              <Eye className="h-4 w-4" />
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleCopyShortUrl(qr)}
+                              title="Copy redirect URL"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-purple-900/40 bg-[#18103c] text-purple-300 transition hover:border-purple-500/45 hover:bg-purple-600/20 hover:text-white cursor-pointer"
+                            >
+                              {isCopied ? (
+                                <Check className="h-4 w-4 text-emerald-400" />
+                              ) : (
+                                <Copy className="h-4 w-4" />
+                              )}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => goToAnalytics(qr.id)}
+                              title="View analytics"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-purple-900/40 bg-[#18103c] text-purple-300 transition hover:border-indigo-500/45 hover:bg-indigo-600/20 hover:text-white cursor-pointer"
+                            >
+                              <BarChart2 className="h-4 w-4" />
+                            </button>
+
+                            <QRActionsDropdown
+                              qr={qr}
+                              onPreview={setPreviewQr}
+                              onAnalytics={goToAnalytics}
+                              onEdit={onEdit}
+                              onDelete={onDelete}
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination Footer */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-purple-900/35 bg-[#120a2a]/80 px-5 py-3.5 text-xs text-purple-200/60">
+              <div className="flex items-center gap-2.5">
+                <span>Rows:</span>
+                <div className="inline-flex rounded-lg border border-purple-900/40 bg-[#160d36] p-0.5">
+                  {[10, 20, 50].map((size) => (
+                    <button
+                      key={size}
+                      type="button"
+                      onClick={() => {
+                        setLimit(size);
+                        setPage(1);
+                      }}
+                      className={clsx(
+                        "px-2 py-0.5 rounded-md text-xs font-semibold transition cursor-pointer",
+                        limit === size
+                          ? "bg-linear-to-r from-purple-600 to-indigo-600 text-white"
+                          : "text-purple-200/60 hover:text-white",
+                      )}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+                <span className="text-purple-300/50 tabular-nums">
+                  Showing{" "}
+                  {paginationInfo.totalItems === 0
+                    ? 0
+                    : (page - 1) * limit + 1}
+                  –{Math.min(page * limit, paginationInfo.totalItems)} of{" "}
+                  {paginationInfo.totalItems}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-purple-900/40 bg-[#160d36] text-purple-200 transition hover:border-purple-500/40 hover:text-white disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                  aria-label="Previous page"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+
+                <span className="rounded-lg border border-purple-900/40 bg-[#160d36] px-3 py-1.5 text-xs font-medium text-purple-200 tabular-nums">
+                  Page{" "}
+                  <strong className="text-purple-300 font-bold">{page}</strong>{" "}
+                  of {paginationInfo.totalPages}
+                </span>
+
+                <button
+                  type="button"
+                  disabled={page >= paginationInfo.totalPages}
+                  onClick={() =>
+                    setPage((p) => Math.min(paginationInfo.totalPages, p + 1))
+                  }
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-purple-900/40 bg-[#160d36] text-purple-200 transition hover:border-purple-500/40 hover:text-white disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                  aria-label="Next page"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </section>
+        ) : (
+          /* ================= INTERACTIVE GRID VIEW (Rich Dark-Purple Card Style) ================= */
+          <section className="space-y-5">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {visibleItems.map((qr) => {
+                const Icon = getQRTypeIcon(qr.type);
+                const isCopied = copiedId === qr.id;
+
+                return (
+                  <div
+                    key={qr.id}
+                    className="group relative overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-5 transition-all duration-300 hover:-translate-y-1 hover:border-purple-500/45 hover:bg-[#1e1448]/85 hover:shadow-xl hover:shadow-purple-950/30 flex flex-col justify-between gap-4"
+                  >
+                    <div className="absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-purple-600 via-fuchsia-500 to-indigo-500 opacity-60 group-hover:opacity-100 transition-opacity" />
+
+                    <div className="space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <button
+                            type="button"
+                            onClick={() => setPreviewQr(qr)}
+                            className={clsx(
+                              "flex h-11 w-11 items-center justify-center rounded-xl border shrink-0 transition-transform group-hover:scale-105 cursor-pointer",
+                              getTypeStyle(qr.type),
+                            )}
+                          >
+                            <Icon className="h-5 w-5" />
+                          </button>
+                          <div className="min-w-0">
+                            <h3 className="text-sm font-bold text-white truncate">
+                              {qr.name}
+                            </h3>
+                            <p className="text-[11px] uppercase tracking-wider text-purple-200/60">
+                              {qr.type.replaceAll("_", " ")}
+                            </p>
+                          </div>
+                        </div>
+
+                        <QRActionsDropdown
+                          qr={qr}
+                          onPreview={setPreviewQr}
+                          onAnalytics={goToAnalytics}
+                          onEdit={onEdit}
+                          onDelete={onDelete}
+                        />
+                      </div>
+
+                      <p className="truncate text-xs text-purple-200/60">
+                        {getContentPreview(qr)}
+                      </p>
+
+                      <div className="flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleCopyShortUrl(qr)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-purple-900/40 bg-[#120a2a] px-2.5 py-1 text-[11px] font-mono text-purple-200 transition hover:border-purple-500/40 hover:text-white cursor-pointer"
+                        >
+                          <span>/r/{qr.token}</span>
+                          {isCopied ? (
+                            <Check className="h-3 w-3 text-emerald-400" />
+                          ) : (
+                            <Copy className="h-3 w-3 opacity-70" />
+                          )}
+                        </button>
+
+                        <span
+                          className={clsx(
+                            "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold",
+                            qr.isActive
+                              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                              : "border-rose-500/30 bg-rose-500/10 text-rose-400",
+                          )}
+                        >
+                          <span
+                            className={clsx(
+                              "h-1.5 w-1.5 rounded-full",
+                              qr.isActive ? "bg-emerald-400" : "bg-rose-400",
+                            )}
+                          />
+                          {qr.isActive ? "Active" : "Inactive"}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-purple-900/35 pt-3.5">
+                      <div className="tabular-nums">
+                        <span className="text-base font-extrabold text-white">
+                          {Number(qr.scanCount).toLocaleString()}
+                        </span>
+                        <span className="ml-1.5 text-xs text-purple-200/60">
+                          scans
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewQr(qr)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-linear-to-r from-purple-600 to-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-95 cursor-pointer"
+                        >
+                          <QrCode className="h-3.5 w-3.5" />
+                          Preview
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => goToAnalytics(qr.id)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-purple-900/40 bg-[#120a2a] px-2.5 py-1.5 text-xs font-semibold text-purple-200 transition hover:border-purple-500/40 hover:text-white cursor-pointer"
+                        >
+                          <BarChart2 className="h-3.5 w-3.5 text-purple-400" />
+                          Stats
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Grid Pagination */}
+            {paginationInfo.totalPages > 1 && (
+              <div className="flex items-center justify-center gap-2 pt-2">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="inline-flex h-9 items-center gap-1 rounded-xl border border-purple-900/40 bg-[#160d36] px-3.5 text-xs font-semibold text-purple-200 hover:border-purple-500/40 hover:text-white disabled:opacity-40 cursor-pointer"
+                >
+                  <ChevronLeft className="h-4 w-4" /> Prev
+                </button>
+                <span className="rounded-xl border border-purple-900/40 bg-[#160d36] px-4 py-2 text-xs text-purple-200 tabular-nums">
+                  Page{" "}
+                  <strong className="text-purple-300 font-bold">{page}</strong> of{" "}
+                  {paginationInfo.totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={page >= paginationInfo.totalPages}
+                  onClick={() =>
+                    setPage((p) => Math.min(paginationInfo.totalPages, p + 1))
+                  }
+                  className="inline-flex h-9 items-center gap-1 rounded-xl border border-purple-900/40 bg-[#160d36] px-3.5 text-xs font-semibold text-purple-200 hover:border-purple-500/40 hover:text-white disabled:opacity-40 cursor-pointer"
+                >
+                  Next <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Live QR Preview Modal */}
+        <QRPreviewModal
+          qr={previewQr}
+          onClose={() => setPreviewQr(null)}
+          onAnalytics={(qr) => goToAnalytics(qr.id)}
+        />
+
+        {/* Create / Update QR Modal */}
+        <QrModalForm
+          open={createOpen}
+          onOpenChange={(val) => {
+            if (!val) {
+              setCreateOpen(false);
+              setEditValues(null);
             }
-            : undefined
-        }
-        onSubmit={
-          !folderName
-            ? () =>
-              toast.info(
-                "Can not save in edit mode, try to edit from folders instead",
-              )
-            : mutation.mutate
-        }
-      />
-    </main>
+          }}
+          showFolderOptions={!folderName && user?.role !== "ADMIN"}
+          onFolderSearch={setFolderSearch}
+          folderOptions={
+            folderOptions.data as { label: string; value: number }[]
+          }
+          folderSearchQuery={folderSearch}
+          folderSearchLoading={folderOptions.isLoading}
+          mode={editValues ? "edit" : "create"}
+          initialData={
+            editValues
+              ? {
+                  folderId: folderName ? folder?.id : undefined,
+                  name: editValues.name,
+                  content: editValues.content,
+                  isActive: editValues.isActive,
+                  type: editValues.type,
+                  scanLimit: editValues.scanCount || undefined,
+                }
+              : undefined
+          }
+          onSubmit={
+            !folderName
+              ? () =>
+                  toast.info(
+                    "Can not save in edit mode, try to edit from folders instead",
+                  )
+              : mutation.mutate
+          }
+        />
+      </div>
+    </div>
   );
 }
-
-const SegmentLabel = (props: {
-  label: string;
-  count: number;
-  isActive: boolean;
-}) => {
-  return (
-    <div className="flex w-full flex-row gap-1 justify-between items-center px-3">
-      {props.label}
-      <span
-        className={`h-5 w-5  flex items-center justify-center text-xs rounded-full bg-purple-400 text-white ${props.isActive ? " font-semibold" : "font-thin"}`}
-      >
-        {props.count}
-      </span>
-    </div>
-  );
-};

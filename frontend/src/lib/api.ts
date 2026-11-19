@@ -4,15 +4,22 @@ import { useAuthStore } from "@/stores/auth.store";
 import { IRefreshTokenResponseDTO } from "@/types";
 
 export const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1",
   withCredentials: true,
 });
 
 /*
- * Attach access token
+ * Attach access token & dynamic baseURL for remote systems / devtunnels
  */
 api.interceptors.request.use((config) => {
   const { accessToken } = useAuthStore.getState();
+
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host !== "localhost" && host !== "127.0.0.1") {
+      config.baseURL = "/api/v1";
+    }
+  }
 
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`;
@@ -51,7 +58,12 @@ api.interceptors.response.use(
       _retry?: boolean;
     };
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    const isAuthRoute =
+      originalRequest?.url?.includes("/auth/login") ||
+      originalRequest?.url?.includes("/auth/signup") ||
+      originalRequest?.url?.includes("/auth/refresh-token");
+
+    if (error.response?.status === 401 && !originalRequest._retry && !isAuthRoute) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({
@@ -69,10 +81,17 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
+        const refreshBaseUrl =
+          typeof window !== "undefined" &&
+          window.location.hostname !== "localhost" &&
+          window.location.hostname !== "127.0.0.1"
+            ? "/api/v1"
+            : (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1");
+
         const response = await axios.post<{
           data: IRefreshTokenResponseDTO;
         }>(
-          `${process.env.NEXT_PUBLIC_API_URL}/auth/refresh-token`,
+          `${refreshBaseUrl}/auth/refresh-token`,
           {},
           {
             withCredentials: true,

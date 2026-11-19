@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -9,7 +8,6 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal } from "lucide-react";
-import { LucideIcon } from "lucide-react";
 
 export interface DropdownAction {
     label: string;
@@ -29,14 +27,10 @@ export function ActionsDropdown({
 }: ActionsDropdownProps) {
     return (
         <DropdownMenu>
-            <DropdownMenuTrigger >
-                <Button
-                    size="icon"
-                    variant="ghost"
-                    className="h-8 w-8 rounded-md border border-transparent hover:border-border/60 hover:bg-surface-hover text-text-secondary hover:text-text transition-all duration-200 data-[state=open]:bg-surface-hover data-[state=open]:text-text"
-                >
-                    <MoreHorizontal className="h-4 w-4" />
-                </Button>
+            <DropdownMenuTrigger
+                className="h-8 w-8 inline-flex items-center justify-center rounded-md border border-transparent hover:border-border/60 hover:bg-surface-hover text-text-secondary hover:text-text transition-all duration-200 data-[state=open]:bg-surface-hover data-[state=open]:text-text cursor-pointer"
+            >
+                <MoreHorizontal className="h-4 w-4" />
             </DropdownMenuTrigger>
 
             <DropdownMenuContent

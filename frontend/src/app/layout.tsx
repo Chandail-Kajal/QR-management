@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Urbanist } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { QueryProvider } from "@/providers/query-provider";
+import { ThemeSyncProvider } from "@/components/theme-provider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,7 +19,7 @@ const geistMono = Geist_Mono({
 const urbanist = Urbanist({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-urbanist", // Optional: Used for Tailwind CSS integration
+  variable: "--font-urbanist",
 });
 
 export const metadata: Metadata = {
@@ -34,12 +35,37 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${urbanist.variable} h-full antialiased`}
     >
-      <body className={`max-h-screen flex flex-col ${urbanist.className}`}>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                const stored = localStorage.getItem("qr-ui");
+                const theme = stored ? JSON.parse(stored)?.state?.theme : "dark";
+                const active = theme === "light" ? "light" : "dark";
+                document.documentElement.setAttribute("data-theme", active);
+                document.documentElement.classList.add(active);
+                document.documentElement.style.colorScheme = active;
+              } catch (e) {
+                document.documentElement.setAttribute("data-theme", "dark");
+                document.documentElement.classList.add("dark");
+              }
+            `,
+          }}
+        />
+      </head>
+      <body
+        suppressHydrationWarning
+        className={`max-h-screen flex flex-col ${urbanist.className}`}
+      >
         <QueryProvider>
-          {children}
-          <Toaster />
+          <ThemeSyncProvider>
+            {children}
+            <Toaster />
+          </ThemeSyncProvider>
         </QueryProvider>
       </body>
     </html>

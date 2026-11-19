@@ -135,6 +135,22 @@ body {
   font-family: var(--font-urbanist);
 }
 
+/* Custom dark scrollbar for sleek purple-black theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0d0822;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a1c50;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #432e7c;
+}
+
 @keyframes shine {
   0% {
     transform: translateX(-200%);
@@ -143,4 +159,376 @@ body {
   100% {
     transform: translateX(200%);
   }
+}
+
+
+/* ============================================================
+   LIGHT THEME OVERRIDES (when user switches to Light Mode)
+============================================================ */
+html[data-theme="light"],
+html.light,
+[data-theme="light"],
+.light {
+  color-scheme: light;
+}
+
+/* 1. Main Canvas & Page Wrapper */
+html[data-theme="light"] main,
+html.light main,
+[data-theme="light"] main,
+.light main {
+  background-color: #f5f6fc !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] main > div,
+html.light main > div,
+[data-theme="light"] main > div,
+.light main > div {
+  background: transparent !important;
+  background-image: none !important;
+  color: #0f172a !important;
+}
+
+/* Any page wrapper with linear background */
+html[data-theme="light"] [class*="bg-linear-to-b"],
+html.light [class*="bg-linear-to-b"],
+[data-theme="light"] [class*="bg-linear-to-b"],
+.light [class*="bg-linear-to-b"] {
+  background-image: none !important;
+  background-color: transparent !important;
+  color: #0f172a !important;
+}
+
+/* 2. Cards & Panels: All dark obsidian/purple panels become crisp white cards */
+html[data-theme="light"] [class*="bg-[#17103a]"],
+html.light [class*="bg-[#17103a]"],
+[data-theme="light"] [class*="bg-[#17103a]"],
+.light [class*="bg-[#17103a]"],
+html[data-theme="light"] [class*="bg-[#130b2c]"],
+html.light [class*="bg-[#130b2c]"],
+[data-theme="light"] [class*="bg-[#130b2c]"],
+.light [class*="bg-[#130b2c]"],
+html[data-theme="light"] [class*="bg-[#130b2e]"],
+html.light [class*="bg-[#130b2e]"],
+[data-theme="light"] [class*="bg-[#130b2e]"],
+.light [class*="bg-[#130b2e]"],
+html[data-theme="light"] [class*="bg-[#120a2a]"],
+html.light [class*="bg-[#120a2a]"],
+[data-theme="light"] [class*="bg-[#120a2a]"],
+.light [class*="bg-[#120a2a]"],
+html[data-theme="light"] [class*="bg-[#0e0724]"],
+html.light [class*="bg-[#0e0724]"],
+[data-theme="light"] [class*="bg-[#0e0724]"],
+.light [class*="bg-[#0e0724]"],
+html[data-theme="light"] [class*="bg-[#110926]"],
+html.light [class*="bg-[#110926]"],
+[data-theme="light"] [class*="bg-[#110926]"],
+.light [class*="bg-[#110926]"],
+html[data-theme="light"] [class*="bg-[#18113c]"],
+html.light [class*="bg-[#18113c]"],
+[data-theme="light"] [class*="bg-[#18113c]"],
+.light [class*="bg-[#18113c]"],
+html[data-theme="light"] [class*="bg-[#1a113a]"],
+html.light [class*="bg-[#1a113a]"],
+[data-theme="light"] [class*="bg-[#1a113a]"],
+.light [class*="bg-[#1a113a]"],
+html[data-theme="light"] [class*="bg-[#150d32]"],
+html.light [class*="bg-[#150d32]"],
+[data-theme="light"] [class*="bg-[#150d32]"],
+.light [class*="bg-[#150d32]"],
+html[data-theme="light"] [class*="bg-[#100828]"],
+html.light [class*="bg-[#100828]"],
+[data-theme="light"] [class*="bg-[#100828]"],
+.light [class*="bg-[#100828]"] {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Hover on cards */
+html[data-theme="light"] [class*="hover:bg-[#1c1346]"]:hover,
+html[data-theme="light"] [class*="hover:bg-[#1e1448]"]:hover,
+html[data-theme="light"] [class*="hover:bg-[#1e1346]"]:hover,
+html[data-theme="light"] [class*="hover:bg-[#1f1349]"]:hover,
+html[data-theme="light"] [class*="hover:bg-[#1d1348]"]:hover,
+html.light [class*="hover:bg-[#1c1346]"]:hover,
+html.light [class*="hover:bg-[#1e1448]"]:hover,
+html.light [class*="hover:bg-[#1e1346]"]:hover,
+html.light [class*="hover:bg-[#1f1349]"]:hover,
+html.light [class*="hover:bg-[#1d1348]"]:hover,
+[data-theme="light"] [class*="hover:bg-[#1c1346]"]:hover,
+[data-theme="light"] [class*="hover:bg-[#1e1448]"]:hover,
+[data-theme="light"] [class*="hover:bg-[#1e1346]"]:hover,
+[data-theme="light"] [class*="hover:bg-[#1f1349]"]:hover,
+[data-theme="light"] [class*="hover:bg-[#1d1348]"]:hover,
+.light [class*="hover:bg-[#1c1346]"]:hover,
+.light [class*="hover:bg-[#1e1448]"]:hover,
+.light [class*="hover:bg-[#1e1346]"]:hover,
+.light [class*="hover:bg-[#1f1349]"]:hover,
+.light [class*="hover:bg-[#1d1348]"]:hover {
+  background-color: #f8f9ff !important;
+  border-color: #c7d2fe !important;
+}
+
+/* Sub-cards and badges */
+html[data-theme="light"] [class*="bg-purple-950"],
+html.light [class*="bg-purple-950"],
+[data-theme="light"] [class*="bg-purple-950"],
+.light [class*="bg-purple-950"],
+html[data-theme="light"] [class*="bg-[#20144a]"],
+html.light [class*="bg-[#20144a]"],
+[data-theme="light"] [class*="bg-[#20144a]"],
+.light [class*="bg-[#20144a]"] {
+  background-color: #f1f5f9 !important;
+  border-color: #e2e8f0 !important;
+  color: #475569 !important;
+}
+
+/* Borders */
+html[data-theme="light"] [class*="border-purple-500"],
+html[data-theme="light"] [class*="border-purple-900"],
+html.light [class*="border-purple-500"],
+html.light [class*="border-purple-900"],
+[data-theme="light"] [class*="border-purple-500"],
+[data-theme="light"] [class*="border-purple-900"],
+.light [class*="border-purple-500"],
+.light [class*="border-purple-900"] {
+  border-color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] [class*="divide-purple-900"] > :not([hidden]) ~ :not([hidden]),
+html.light [class*="divide-purple-900"] > :not([hidden]) ~ :not([hidden]),
+[data-theme="light"] [class*="divide-purple-900"] > :not([hidden]) ~ :not([hidden]),
+.light [class*="divide-purple-900"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e2e8f0 !important;
+}
+
+/* 3. Typography */
+html[data-theme="light"] h1.text-white,
+html[data-theme="light"] h2.text-white,
+html[data-theme="light"] h3.text-white,
+html[data-theme="light"] h4.text-white,
+html[data-theme="light"] p.text-white,
+html[data-theme="light"] span.text-white,
+html[data-theme="light"] strong.text-white,
+html[data-theme="light"] div.text-white,
+html.light h1.text-white,
+html.light h2.text-white,
+html.light h3.text-white,
+html.light h4.text-white,
+html.light p.text-white,
+html.light span.text-white,
+html.light strong.text-white,
+html.light div.text-white,
+[data-theme="light"] h1.text-white,
+[data-theme="light"] h2.text-white,
+[data-theme="light"] h3.text-white,
+[data-theme="light"] h4.text-white,
+[data-theme="light"] p.text-white,
+[data-theme="light"] span.text-white,
+[data-theme="light"] strong.text-white,
+[data-theme="light"] div.text-white,
+.light h1.text-white,
+.light h2.text-white,
+.light h3.text-white,
+.light h4.text-white,
+.light p.text-white,
+.light span.text-white,
+.light strong.text-white,
+.light div.text-white {
+  color: #0f172a !important;
+}
+
+/* Exceptions: Elements that should KEEP white text in light mode */
+html[data-theme="light"] [class*="from-purple-600"],
+html[data-theme="light"] [class*="from-purple-600"] *,
+html.light [class*="from-purple-600"],
+html.light [class*="from-purple-600"] *,
+[data-theme="light"] [class*="from-purple-600"],
+[data-theme="light"] [class*="from-purple-600"] *,
+.light [class*="from-purple-600"],
+.light [class*="from-purple-600"] *,
+html[data-theme="light"] .bg-purple-600,
+html[data-theme="light"] .bg-purple-600 *,
+html.light .bg-purple-600,
+html.light .bg-purple-600 *,
+[data-theme="light"] .bg-purple-600,
+[data-theme="light"] .bg-purple-600 *,
+.light .bg-purple-600,
+.light .bg-purple-600 * {
+  color: #ffffff !important;
+}
+
+/* Text linear gradients */
+html[data-theme="light"] [class*="bg-clip-text"],
+html.light [class*="bg-clip-text"],
+[data-theme="light"] [class*="bg-clip-text"],
+.light [class*="bg-clip-text"] {
+  -webkit-text-fill-color: transparent !important;
+}
+
+html[data-theme="light"] [class*="text-slate-100"],
+html.light [class*="text-slate-100"],
+[data-theme="light"] [class*="text-slate-100"],
+.light [class*="text-slate-100"] {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] [class*="text-slate-200"],
+html.light [class*="text-slate-200"],
+[data-theme="light"] [class*="text-slate-200"],
+.light [class*="text-slate-200"] {
+  color: #1e293b !important;
+}
+
+html[data-theme="light"] [class*="text-slate-300"],
+html.light [class*="text-slate-300"],
+[data-theme="light"] [class*="text-slate-300"],
+.light [class*="text-slate-300"] {
+  color: #334155 !important;
+}
+
+html[data-theme="light"] [class*="text-slate-400"],
+html.light [class*="text-slate-400"],
+[data-theme="light"] [class*="text-slate-400"],
+.light [class*="text-slate-400"] {
+  color: #64748b !important;
+}
+
+html[data-theme="light"] [class*="text-purple-200"],
+html.light [class*="text-purple-200"],
+[data-theme="light"] [class*="text-purple-200"],
+.light [class*="text-purple-200"] {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] [class*="text-purple-300"],
+html.light [class*="text-purple-300"],
+[data-theme="light"] [class*="text-purple-300"],
+.light [class*="text-purple-300"] {
+  color: #64748b !important;
+}
+
+/* 4. Form inputs, Textareas, Selects */
+html[data-theme="light"] input,
+html[data-theme="light"] textarea,
+html[data-theme="light"] select,
+html.light input,
+html.light textarea,
+html.light select,
+[data-theme="light"] input,
+[data-theme="light"] textarea,
+[data-theme="light"] select,
+.light input,
+.light textarea,
+.light select {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] input::placeholder,
+html[data-theme="light"] textarea::placeholder,
+html.light input::placeholder,
+html.light textarea::placeholder,
+[data-theme="light"] input::placeholder,
+[data-theme="light"] textarea::placeholder,
+.light input::placeholder,
+.light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* 5. Tables */
+html[data-theme="light"] table,
+html.light table,
+[data-theme="light"] table,
+.light table {
+  background-color: #ffffff !important;
+}
+
+html[data-theme="light"] thead,
+html[data-theme="light"] thead tr,
+html[data-theme="light"] thead th,
+html.light thead,
+html.light thead tr,
+html.light thead th,
+[data-theme="light"] thead,
+[data-theme="light"] thead tr,
+[data-theme="light"] thead th,
+.light thead,
+.light thead tr,
+.light thead th {
+  background-color: #f8fafc !important;
+  color: #475569 !important;
+  border-color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] tbody tr,
+html.light tbody tr,
+[data-theme="light"] tbody tr,
+.light tbody tr {
+  border-color: #f1f5f9 !important;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] tbody tr:hover,
+html.light tbody tr:hover,
+[data-theme="light"] tbody tr:hover,
+.light tbody tr:hover {
+  background-color: #f8faff !important;
+}
+
+/* Card hover text styling in Light Mode */
+html[data-theme="light"] .group:hover .text-purple-400,
+html.light .group:hover .text-purple-400,
+[data-theme="light"] .group:hover .text-purple-400,
+.light .group:hover .text-purple-400,
+html[data-theme="light"] .group:hover .text-indigo-400,
+html.light .group:hover .text-indigo-400,
+[data-theme="light"] .group:hover .text-indigo-400,
+.light .group:hover .text-indigo-400,
+html[data-theme="light"] .group:hover .text-fuchsia-400,
+html.light .group:hover .text-fuchsia-400,
+[data-theme="light"] .group:hover .text-fuchsia-400,
+.light .group:hover .text-fuchsia-400,
+html[data-theme="light"] .group:hover .text-sky-400,
+html.light .group:hover .text-sky-400,
+[data-theme="light"] .group:hover .text-sky-400,
+.light .group:hover .text-sky-400,
+html[data-theme="light"] .group:hover .text-amber-400,
+html.light .group:hover .text-amber-400,
+[data-theme="light"] .group:hover .text-amber-400,
+.light .group:hover .text-amber-400 {
+  color: #6d28d9 !important;
+}
+
+/* Ambient glow subtle in light mode */
+html[data-theme="light"] .blur-3xl,
+html.light .blur-3xl,
+[data-theme="light"] .blur-3xl,
+.light .blur-3xl {
+  opacity: 0.12 !important;
+}
+
+/* Scrollbars */
+html[data-theme="light"] ::-webkit-scrollbar-track,
+html.light ::-webkit-scrollbar-track,
+[data-theme="light"] ::-webkit-scrollbar-track,
+.light ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+html[data-theme="light"] ::-webkit-scrollbar-thumb,
+html.light ::-webkit-scrollbar-thumb,
+[data-theme="light"] ::-webkit-scrollbar-thumb,
+.light ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+html[data-theme="light"] ::-webkit-scrollbar-thumb:hover,
+html.light ::-webkit-scrollbar-thumb:hover,
+[data-theme="light"] ::-webkit-scrollbar-thumb:hover,
+.light ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }

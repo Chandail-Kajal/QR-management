@@ -1,290 +1,594 @@
-/* eslint-disable react-hooks/set-state-in-effect */
-/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable react-hooks/exhaustive-deps */
 "use client";
 
-import { Toolbar } from "@/components/toolbar";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
-    useCreateSubPlan,
-    useDeleteSubPlan,
-    useUpdateSubPlan,
-    useSubPlans
-} from "@/hooks/use-sub-plans"
-import { DataTableColumn, DataTable } from "@/components/data-table";
-import { Edit, Trash2, ShieldCheck, Zap } from "lucide-react";
+  useCreateSubPlan,
+  useDeleteSubPlan,
+  useUpdateSubPlan,
+  useSubPlans,
+} from "@/hooks/use-sub-plans";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Edit,
+  Loader2,
+  Plus,
+  Search,
+  Sparkles,
+  Trash2,
+  X,
+  Zap,
+} from "lucide-react";
 import { useDebounce } from "use-debounce";
-import { ActionsDropdown } from "@/components/table-action-dropdown";
 import { TSubPlanDTO } from "@/types/sub-plan.types";
 import { toast } from "sonner";
 import { SubPlanDialog } from "./sub-plan-dialog";
-import { Badge } from "@/components/ui/badge";
 import clsx from "clsx";
 import { CreateSubPlanValues, UpdateSubPlanValues } from "./validations";
-
+import { BreadcrumbItem, useUIStore } from "@/stores/ui.store";
+import { Breadcrumbs } from "@/components/bread-crumbs";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 export default function SubPlanManagement() {
-    const [open, setOpen] = useState<boolean>(false);
-    const [search, setSearch] = useState<string>("");
-    const [page, setPage] = useState<number>(1);
-    const [limit, setLimit] = useState<number>(10);
-    const [debouncedSearch] = useDebounce(search, 500);
+  const { setBreadcrumbs } = useUIStore();
 
-    const { data, isLoading } = useSubPlans(page, limit);
-
-    const {
-        mutate: createSubPlan,
-        isPending: creatingPlan,
-        isSuccess: createPlanSuccess,
-        error: createPlanError,
-    } = useCreateSubPlan();
-
-    const {
-        mutate: updateSubPlan,
-        isPending: updatingPlan,
-        isSuccess: updatePlanSuccess,
-        error: updatePlanError,
-    } = useUpdateSubPlan();
-
-    const {
-        mutate: deleteSubPlan,
-        isSuccess: deletePlanSuccess,
-        error: deletePlanError,
-    } = useDeleteSubPlan();
-
-    const [editingId, setEditingId] = useState<number | undefined>(undefined);
-    const [editValues, setEditValues] = useState<UpdateSubPlanValues | null>(null);
-
-    // Sync editing selection to modal state
-    const handleEdit = (plan: TSubPlanDTO) => {
-        setEditingId(plan.id);
-        setEditValues(plan as UpdateSubPlanValues);
-        setOpen(true);
-    };
-
-    const handleCreate = () => {
-        setEditingId(undefined);
-        setEditValues(null);
-        setOpen(true);
-    };
-
-    const handleCloseDialog = () => {
-        setEditValues(null);
-        setEditingId(undefined);
-        setOpen(false);
-    };
-
-    // Feedback notifications
-    useEffect(() => {
-        if (createPlanSuccess) {
-            toast.success("Subscription Plan created successfully");
-            handleCloseDialog();
-        }
-        if (createPlanError) {
-            toast.error("Failed to create plan");
-        }
-    }, [createPlanSuccess, createPlanError]);
-
-    useEffect(() => {
-        if (updatePlanSuccess) {
-            toast.success("Subscription Plan updated successfully");
-            handleCloseDialog();
-        }
-        if (updatePlanError) {
-            toast.error("Failed to update plan");
-        }
-    }, [updatePlanSuccess, updatePlanError]);
-
-    const columns: DataTableColumn<TSubPlanDTO>[] = [
-        {
-            label: "Plan Name",
-            dataIndex: "name",
-            className: "pl-5 font-medium",
-            render: (name, record) => (
-                <div className="flex items-center gap-2">
-                    <span>{name}</span>
-                    {record.isFree && (
-                        <div className="text-xs font-semibold border border-primary bg-primary/5 text-primary rounded-full px-2 py-0.5">
-                            Free
-                        </div>
-                    )}
-                </div>
-            ),
-        },
-        {
-            label: "Price",
-            dataIndex: "price",
-            render: (price, record) => (
-                <span className="font-semibold">
-                    {record.isFree ? "Free" : `${record.currency} ${price}`}
-                </span>
-            ),
-        },
-        {
-            label: "Interval",
-            dataIndex: "intervalValue",
-            render: (val, record) => (
-                <span className="text-xs text-text-secondary">
-                    Every {val} {record.intervalType.toLowerCase()}
-                </span>
-            ),
-        },
-        {
-            label: "QR Types Allowed",
-            dataIndex: "allowedQRTypes",
-            render: (_, row) => {
-                const arr = row.allowedQRTypes
-                console.log(arr[0]);
-                if (!arr || arr?.length === 0) return <div>No type</div>
-
-                return <div className="flex flex-wrap gap-1">
-                    {arr?.slice(0, 2).map((t) => (
-                        <Badge key={t} variant="outline" className="text-[10px] border-info text-info flex items-center justify-center">
-                            {t}
-                        </Badge>
-                    ))}
-                    {arr?.length > 2 && (
-                        <span className="text-xs text-text-secondary">
-                            +{arr.length - 2} more
-                        </span>
-                    )}
-                </div>
-            }
-        },
-        {
-            label: "Status",
-            dataIndex: "isActive",
-            render: (isActive: boolean) => (
-                <div className={clsx("border px-4 py-0.5 rounded-full w-fit font-medium", isActive ? "bg-success/5 border-success text-success" : "bg-error/5 border-error text-error")}>
-                    {isActive ? "Active" : "Inactive"}
-                </div>
-            ),
-        },
-        {
-            label: "Actions",
-            dataIndex: "id",
-            render: (_, record) => (
-                <div className="flex flex-row gap-2 items-center justify-end">
-                    <ActionsDropdown
-                        actions={[
-                            {
-                                label: "Edit Plan",
-                                icon: <Edit className="w-4 h-4 text-warning" />,
-                                onClick: () => handleEdit({ ...record, description: '' }),
-                            },
-                            {
-                                label: "Delete Plan",
-                                icon: <Trash2 className="w-4 h-4 text-error" />,
-                                onClick: () => {
-                                    if (confirm("Are you sure you want to delete this plan?")) {
-                                        deleteSubPlan(record.id);
-                                    }
-                                },
-                            },
-                        ]}
-                    />
-                </div>
-            ),
-        },
+  useEffect(() => {
+    const crumbs: BreadcrumbItem[] = [
+      { label: "Subscription Plans", href: "/admin/sub-plans" },
     ];
+    setBreadcrumbs(crumbs);
+  }, [setBreadcrumbs]);
 
-    const paginationInfo = {
-        page: page,
-        limit: limit,
-        totalItems: data?.pagination?.totalItems ?? data?.items?.length ?? 0,
-        totalPages: data?.pagination?.totalPages ?? 1,
-    };
+  const [open, setOpen] = useState<boolean>(false);
+  const [search, setSearch] = useState<string>("");
+  const [page, setPage] = useState<number>(1);
+  const [limit] = useState<number>(10);
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "free">("all");
+  const [planToDelete, setPlanToDelete] = useState<TSubPlanDTO | null>(null);
 
-    const emptyStatePlaceholder = (
-        <div className="relative overflow-hidden rounded-xl bg-surface p-12 text-center flex flex-col items-center justify-center min-h-70 group">
-            <div className="flex h-14 w-14 items-center justify-center rounded-xl mb-4 bg-background-secondary border border-border text-secondary transition-transform duration-200 group-hover:scale-105">
-                <Zap className="h-6 w-6" strokeWidth={1.5} />
+  const [debouncedSearch] = useDebounce(search, 400);
+
+  const { data, isLoading } = useSubPlans(page, limit);
+
+  const {
+    mutate: createSubPlan,
+    isPending: creatingPlan,
+  } = useCreateSubPlan();
+
+  const {
+    mutate: updateSubPlan,
+    isPending: updatingPlan,
+  } = useUpdateSubPlan();
+
+  const {
+    mutate: deleteSubPlan,
+    isPending: deletingPlan,
+  } = useDeleteSubPlan();
+
+  const [editingId, setEditingId] = useState<number | undefined>(undefined);
+  const [editValues, setEditValues] = useState<UpdateSubPlanValues | null>(null);
+
+  const handleEdit = (plan: TSubPlanDTO) => {
+    setEditingId(plan.id);
+    setEditValues(plan as UpdateSubPlanValues);
+    setOpen(true);
+  };
+
+  const handleCreate = () => {
+    setEditingId(undefined);
+    setEditValues(null);
+    setOpen(true);
+  };
+
+  const handleCloseDialog = () => {
+    setEditValues(null);
+    setEditingId(undefined);
+    setOpen(false);
+  };
+
+  const rawPlans = data?.items ?? [];
+
+  // Filtered plans
+  const filteredPlans = useMemo(() => {
+    return rawPlans.filter((plan) => {
+      const matchesSearch =
+        !debouncedSearch.trim() ||
+        plan.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+        (plan.description && plan.description.toLowerCase().includes(debouncedSearch.toLowerCase()));
+
+      let matchesFilter = true;
+      if (statusFilter === "active") matchesFilter = Boolean(plan.isActive);
+      if (statusFilter === "free") matchesFilter = Boolean(plan.isFree);
+
+      return matchesSearch && matchesFilter;
+    });
+  }, [rawPlans, debouncedSearch, statusFilter]);
+
+  const paginationInfo = {
+    page: page,
+    limit: limit,
+    totalItems: data?.pagination?.totalItems ?? rawPlans.length,
+    totalPages: data?.pagination?.totalPages ?? 1,
+  };
+
+  // Quick stats
+  const activeCount = useMemo(() => rawPlans.filter((p) => p.isActive).length, [rawPlans]);
+  const freeCount = useMemo(() => rawPlans.filter((p) => p.isFree).length, [rawPlans]);
+
+  return (
+    <div className="-m-6 min-h-[calc(100%+3rem)] bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] p-6 text-slate-100 selection:bg-purple-500/30 selection:text-purple-200">
+      <div className="w-full space-y-6 pb-16">
+        <Breadcrumbs variant="dark" />
+
+        {/* ================= HERO HEADER ================= */}
+        <section className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-6">
+          <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-purple-600/20 blur-3xl" />
+          <div className="pointer-events-none absolute -left-20 -bottom-24 h-56 w-56 rounded-full bg-indigo-600/20 blur-3xl" />
+
+          <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-purple-500/15 px-3 py-1 text-xs font-medium text-purple-300">
+                <Zap className="h-3.5 w-3.5 text-fuchsia-400" />
+                <span>Subscription Management</span>
+              </div>
+
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                Subscription{" "}
+                <span className="bg-linear-to-r from-purple-400 via-fuchsia-400 to-indigo-400 bg-clip-text text-transparent">
+                  Plans
+                </span>
+              </h1>
+
+              <p className="text-sm text-purple-200/70">
+                Configure plan pricing tiers, scan allowances, folder limits, and feature permissions for your users.
+              </p>
             </div>
-            <h3 className="text-text text-sm font-semibold tracking-tight mb-1.5">
-                No subscription plans created
-            </h3>
-            <p className="text-text-secondary text-xs max-w-60 leading-relaxed">
-                Create your first plan to start offering subscriptions to users.
-            </p>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={handleCreate}
+                className="inline-flex h-10 items-center gap-2 rounded-xl bg-linear-to-r from-purple-600 to-indigo-600 px-5 text-xs font-bold text-white shadow-lg shadow-purple-950/50 transition-all hover:opacity-95 hover:-translate-y-0.5 cursor-pointer"
+              >
+                <Plus className="h-4 w-4" />
+                Add New Plan
+              </button>
+            </div>
+          </div>
+
+          {/* Quick Stats Strip */}
+          <div className="relative mt-5 pt-5 border-t border-purple-900/35 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button
+              type="button"
+              onClick={() => setStatusFilter("all")}
+              className={clsx(
+                "rounded-xl border px-3.5 py-2.5 text-left transition cursor-pointer",
+                statusFilter === "all"
+                  ? "border-purple-500/50 bg-purple-500/20"
+                  : "border-purple-900/40 bg-[#130b2c]/80 hover:border-purple-500/40 hover:bg-[#1a0f3a]",
+              )}
+            >
+              <p className="text-[11px] uppercase tracking-wider text-purple-200/60 font-semibold">
+                Total Configured Plans
+              </p>
+              <p className="mt-0.5 text-lg font-bold tabular-nums text-white">
+                {rawPlans.length}
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setStatusFilter("active")}
+              className={clsx(
+                "rounded-xl border px-3.5 py-2.5 text-left transition cursor-pointer",
+                statusFilter === "active"
+                  ? "border-emerald-500/50 bg-emerald-500/20"
+                  : "border-purple-900/40 bg-[#130b2c]/80 hover:border-purple-500/40 hover:bg-[#1a0f3a]",
+              )}
+            >
+              <div className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                <p className="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold">
+                  Active Plans
+                </p>
+              </div>
+              <p className="mt-0.5 text-lg font-bold tabular-nums text-emerald-300">
+                {activeCount}
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setStatusFilter("free")}
+              className={clsx(
+                "rounded-xl border px-3.5 py-2.5 text-left transition cursor-pointer",
+                statusFilter === "free"
+                  ? "border-fuchsia-500/50 bg-fuchsia-500/20"
+                  : "border-purple-900/40 bg-[#130b2c]/80 hover:border-purple-500/40 hover:bg-[#1a0f3a]",
+              )}
+            >
+              <div className="flex items-center gap-1.5">
+                <Sparkles className="h-3 w-3 text-fuchsia-400" />
+                <p className="text-[11px] uppercase tracking-wider text-fuchsia-300 font-semibold">
+                  Free Tier Plans
+                </p>
+              </div>
+              <p className="mt-0.5 text-lg font-bold tabular-nums text-fuchsia-300">
+                {freeCount}
+              </p>
+            </button>
+          </div>
+        </section>
+
+        {/* ================= CONTROLS & SEARCH BAR ================= */}
+        <section className="flex flex-col gap-3 rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative flex-1 max-w-md">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-purple-400/60" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search plans by name or description..."
+              className="h-10 w-full rounded-xl border border-purple-500/25 bg-[#120a2a] pl-10 pr-9 text-xs text-white placeholder:text-purple-300/40 transition focus:border-purple-400 focus:outline-none focus:ring-1 focus:ring-purple-400"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-purple-300/60 hover:text-purple-200 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1 rounded-xl border border-purple-500/25 bg-[#120a2a] p-1">
+            {[
+              { id: "all" as const, label: "All Plans" },
+              { id: "active" as const, label: "Active" },
+              { id: "free" as const, label: "Free Only" },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setStatusFilter(tab.id)}
+                className={clsx(
+                  "rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer",
+                  statusFilter === tab.id
+                    ? "bg-purple-600 text-white shadow"
+                    : "text-purple-300/70 hover:text-purple-200",
+                )}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* Section title count */}
+        <div className="flex items-center justify-between px-1">
+          <div className="text-xs font-bold uppercase tracking-wider text-purple-300/80">
+            Available Plans · {filteredPlans.length}
+          </div>
         </div>
-    );
 
-    return (
-        <main className="flex-1 transition-colors duration-150 flex flex-col gap-4 pb-20">
-            <Toolbar
-                onCreate={handleCreate}
-                createLabel="Add Plan" searchQuery={""}
-            />
+        {/* ================= PLANS TABLE ================= */}
+        {isLoading ? (
+          <div className="flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-2xl border border-purple-500/20 bg-[#17103a]/50 p-12 text-center">
+            <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
+            <p className="text-sm font-medium text-purple-200/70">Loading subscription plans...</p>
+          </div>
+        ) : filteredPlans.length === 0 ? (
+          <div className="flex min-h-[320px] flex-col items-center justify-center gap-4 rounded-2xl border border-purple-500/20 bg-[#17103a]/50 p-12 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-purple-500/30 bg-purple-500/15 text-purple-300 shadow-lg shadow-purple-950/40">
+              <Zap className="h-7 w-7 text-fuchsia-400" />
+            </div>
+            <div className="max-w-md space-y-1">
+              <h3 className="text-base font-bold text-white">
+                {search ? "No matching plans found" : "No subscription plans created"}
+              </h3>
+              <p className="text-xs text-purple-200/60">
+                {search
+                  ? `No plans matched "${search}". Try searching another name.`
+                  : "Create your first plan to start offering tiers and QR limits to users."}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleCreate}
+              className="inline-flex h-9 items-center gap-2 rounded-xl bg-linear-to-r from-purple-600 to-indigo-600 px-4 text-xs font-bold text-white shadow-lg shadow-purple-950/50 hover:opacity-95 cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              Add Plan
+            </button>
+          </div>
+        ) : (
+          <div className="overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md shadow-xl shadow-black/40">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-purple-500/15 bg-purple-950/40 text-[11px] font-semibold uppercase tracking-wider text-purple-200/70">
+                    <th className="px-5 py-3.5">Plan Name</th>
+                    <th className="px-4 py-3.5">Pricing</th>
+                    <th className="px-4 py-3.5">Billing Cycle</th>
+                    <th className="px-4 py-3.5">Allowed QR Types</th>
+                    <th className="px-4 py-3.5">Status</th>
+                    <th className="px-5 py-3.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-purple-900/30">
+                  {filteredPlans.map((plan) => (
+                    <tr
+                      key={plan.id}
+                      className="group transition-colors hover:bg-purple-500/10"
+                    >
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-purple-500/30 bg-purple-500/15 text-purple-300">
+                            <Zap className="h-4 w-4 text-fuchsia-400" />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-white transition-colors group-hover:text-purple-300">
+                                {plan.name}
+                              </span>
+                              {plan.isFree && (
+                                <span className="inline-flex items-center text-[10px] font-bold uppercase tracking-wider border border-emerald-500/30 bg-emerald-500/15 text-emerald-300 rounded-full px-2 py-0.2">
+                                  Free
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[11px] text-purple-300/50 line-clamp-1 max-w-xs">
+                              {plan.description || "Standard subscription tier"}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
 
-            <DataTable
-                columns={columns}
-                data={data?.items ?? []}
-                pagination={paginationInfo}
-                onNext={setPage}
-                onPrev={setPage}
-                onLimitChange={setLimit}
-                emptyState={emptyStatePlaceholder}
-            />
+                      <td className="px-4 py-3.5">
+                        <span className="font-extrabold text-sm text-fuchsia-300">
+                          {plan.isFree ? "Free" : `${plan.currency} ${plan.price}`}
+                        </span>
+                      </td>
 
-            <SubPlanDialog
-                open={open}
-                onOpenChange={handleCloseDialog}
-                mode={editingId ? "edit" : "create"}
-                initialValues={
-                    editValues
-                        ? {
-                            name: editValues.name,
-                            description: editValues.description,
-                            isFree: editValues.isFree,
-                            isActive: editValues.isActive,
-                            price: editValues.price,
-                            currency: editValues.currency,
-                            intervalType: editValues.intervalType,
-                            intervalValue: editValues.intervalValue,
-                            maxQRCodes: editValues.maxQRCodes,
-                            maxTotalScans: editValues.maxTotalScans,
-                            maxScansPerQR: editValues.maxScansPerQR,
-                            maxFolders: editValues.maxFolders,
-                            maxQRsPerFolder: editValues.maxQRsPerFolder,
-                            maxFileUploads: editValues.maxFileUploads,
-                            maxFileSizeMb: editValues.maxFileSizeMb,
-                            maxCampaigns: editValues.maxCampaigns,
-                            allowedQRTypes: editValues.allowedQRTypes ?? [],
-                            analyticsHistoryDays: editValues.analyticsHistoryDays,
-                            allowPasswordProtection: editValues.allowPasswordProtection ?? false,
-                        }
-                        : {
-                            name: "",
-                            description: "",
-                            isFree: false,
-                            isActive: true,
-                            price: 0,
-                            currency: "USD",
-                            intervalType: "MONTHS",
-                            intervalValue: 1,
-                            maxQRCodes: null,
-                            maxTotalScans: null,
-                            maxScansPerQR: null,
-                            maxFolders: null,
-                            maxQRsPerFolder: null,
-                            maxFileUploads: null,
-                            maxFileSizeMb: null,
-                            maxCampaigns: null,
-                            allowedQRTypes: [],
-                            analyticsHistoryDays: null,
-                            allowPasswordProtection: false,
-                        }
+                      <td className="px-4 py-3.5 text-purple-200/70">
+                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-purple-500/20 bg-purple-500/10 px-2.5 py-1 text-xs font-semibold text-purple-300">
+                          Every {plan.intervalValue} {plan.intervalType.toLowerCase()}
+                        </span>
+                      </td>
+
+                      <td className="px-4 py-3.5">
+                        <div className="flex flex-wrap gap-1 max-w-xs">
+                          {plan.allowedQRTypes && plan.allowedQRTypes.length > 0 ? (
+                            <>
+                              {plan.allowedQRTypes.slice(0, 3).map((t) => (
+                                <span
+                                  key={t}
+                                  className="inline-flex items-center text-[10px] font-semibold border border-purple-500/30 bg-purple-500/15 text-purple-300 rounded-md px-1.5 py-0.5"
+                                >
+                                  {t}
+                                </span>
+                              ))}
+                              {plan.allowedQRTypes.length > 3 && (
+                                <span className="text-[10px] text-purple-300/60 font-semibold self-center">
+                                  +{plan.allowedQRTypes.length - 3} more
+                                </span>
+                              )}
+                            </>
+                          ) : (
+                            <span className="text-purple-300/40 text-xs italic">All types</span>
+                          )}
+                        </div>
+                      </td>
+
+                      <td className="px-4 py-3.5">
+                        <span
+                          className={clsx(
+                            "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold",
+                            plan.isActive
+                              ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
+                              : "border-rose-500/30 bg-rose-500/15 text-rose-300",
+                          )}
+                        >
+                          <span
+                            className={clsx(
+                              "h-1.5 w-1.5 rounded-full",
+                              plan.isActive ? "bg-emerald-400" : "bg-rose-400",
+                            )}
+                          />
+                          {plan.isActive ? "Active" : "Inactive"}
+                        </span>
+                      </td>
+
+                      <td className="px-5 py-3.5 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleEdit({ ...plan, description: plan.description ?? "" })}
+                            title="Edit Plan"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-purple-500/25 bg-[#120a2a] text-purple-300 transition hover:border-purple-400/50 hover:bg-purple-600/20 hover:text-white cursor-pointer"
+                          >
+                            <Edit size={13} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPlanToDelete(plan)}
+                            title="Delete Plan"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-500/25 bg-[#120a2a] text-rose-400 transition hover:border-rose-400/50 hover:bg-rose-500/20 hover:text-rose-200 cursor-pointer"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination footer */}
+            {paginationInfo.totalPages > 1 && (
+              <div className="flex items-center justify-between border-t border-purple-900/40 bg-purple-950/20 px-5 py-3 text-xs">
+                <span className="text-purple-300/70">
+                  Page <strong className="text-white">{page}</strong> of{" "}
+                  <strong className="text-white">{paginationInfo.totalPages}</strong>
+                </span>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="flex h-7 items-center gap-1 rounded-lg border border-purple-500/20 bg-[#120a2a] px-2.5 text-xs text-purple-200 transition hover:border-purple-400/40 hover:bg-purple-900/40 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    <ChevronLeft size={13} /> Prev
+                  </button>
+                  <button
+                    type="button"
+                    disabled={page >= paginationInfo.totalPages}
+                    onClick={() => setPage((p) => p + 1)}
+                    className="flex h-7 items-center gap-1 rounded-lg border border-purple-500/20 bg-[#120a2a] px-2.5 text-xs text-purple-200 transition hover:border-purple-400/40 hover:bg-purple-900/40 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    Next <ChevronRight size={13} />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ================= SUB PLAN MULTI-STEP DIALOG ================= */}
+        <SubPlanDialog
+          open={open}
+          onOpenChange={handleCloseDialog}
+          mode={editingId ? "edit" : "create"}
+          loading={creatingPlan || updatingPlan}
+          initialValues={
+            editValues
+              ? {
+                  name: editValues.name,
+                  description: editValues.description,
+                  isFree: editValues.isFree,
+                  isActive: editValues.isActive,
+                  price: editValues.price,
+                  currency: editValues.currency,
+                  intervalType: editValues.intervalType,
+                  intervalValue: editValues.intervalValue,
+                  maxQRCodes: editValues.maxQRCodes,
+                  maxTotalScans: editValues.maxTotalScans,
+                  maxScansPerQR: editValues.maxScansPerQR,
+                  maxFolders: editValues.maxFolders,
+                  maxQRsPerFolder: editValues.maxQRsPerFolder,
+                  maxFileUploads: editValues.maxFileUploads,
+                  maxFileSizeMb: editValues.maxFileSizeMb,
+                  maxCampaigns: editValues.maxCampaigns,
+                  allowedQRTypes: editValues.allowedQRTypes ?? [],
+                  analyticsHistoryDays: editValues.analyticsHistoryDays,
+                  allowPasswordProtection: editValues.allowPasswordProtection ?? false,
                 }
-                onSubmit={(values) => {
-                    if (editingId) {
-                        updateSubPlan({
-                            editingId,
-                            ...values,
-                        });
-                    } else {
-                        createSubPlan(values as CreateSubPlanValues);
+              : undefined
+          }
+          onSubmit={(values) => {
+            if (editingId) {
+              updateSubPlan(
+                {
+                  editingId,
+                  ...values,
+                },
+                {
+                  onSuccess: () => {
+                    toast.success("Subscription plan updated successfully");
+                    handleCloseDialog();
+                  },
+                  onError: (err: Error) => {
+                    toast.error(`Update failed: ${err.message}`);
+                  },
+                },
+              );
+            } else {
+              createSubPlan(values as CreateSubPlanValues, {
+                onSuccess: () => {
+                  toast.success("Subscription plan created successfully");
+                  handleCloseDialog();
+                },
+                onError: (err: Error) => {
+                  toast.error(`Creation failed: ${err.message}`);
+                },
+              });
+            }
+          }}
+        />
+
+        {/* ================= DELETE CONFIRMATION DIALOG ================= */}
+        <Dialog
+          open={Boolean(planToDelete)}
+          onOpenChange={(v) => !v && setPlanToDelete(null)}
+        >
+          <DialogContent className="overflow-hidden border border-rose-500/30 bg-[#130b2e] p-0 text-slate-100 shadow-2xl shadow-rose-950/50 sm:max-w-md">
+            <div className="h-1 w-full bg-linear-to-r from-rose-500 via-pink-500 to-purple-600" />
+            <div className="p-6">
+              <DialogHeader className="space-y-1.5 pb-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/15 text-rose-300">
+                    <Trash2 className="h-5 w-5 text-rose-400" />
+                  </div>
+                  <DialogTitle className="text-lg font-bold text-white">
+                    Delete Subscription Plan
+                  </DialogTitle>
+                </div>
+                <DialogDescription className="text-xs text-purple-200/70 pt-2">
+                  Are you sure you want to delete plan{" "}
+                  <span className="font-bold text-white">
+                    &quot;{planToDelete?.name}&quot;
+                  </span>
+                  ? This will affect any new subscriptions under this tier.
+                </DialogDescription>
+              </DialogHeader>
+
+              <DialogFooter className="mt-6 flex items-center justify-end gap-2 border-t border-purple-900/40 pt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-9 rounded-xl border-purple-500/25 bg-purple-950/40 text-purple-200 hover:bg-purple-900/50 hover:text-white"
+                  onClick={() => setPlanToDelete(null)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  disabled={deletingPlan}
+                  onClick={() => {
+                    if (planToDelete) {
+                      deleteSubPlan(planToDelete.id, {
+                        onSuccess: () => {
+                          toast.success("Subscription plan deleted successfully");
+                          setPlanToDelete(null);
+                        },
+                        onError: (err: Error) => {
+                          toast.error(`Delete failed: ${err.message}`);
+                        },
+                      });
                     }
-                }}
-            />
-        </main>
-    );
+                  }}
+                  className="h-9 rounded-xl bg-linear-to-r from-rose-600 to-pink-600 font-bold text-white shadow-lg shadow-rose-950/50 transition-all hover:opacity-95"
+                >
+                  {deletingPlan && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Delete Plan
+                </Button>
+              </DialogFooter>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </div>
+  );
 }

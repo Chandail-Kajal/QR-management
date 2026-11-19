@@ -40,7 +40,9 @@ qrRouter
   .post(checkPlanLimit("maxQRCodes"), async (req, res) => {
     const { userId: uid, ...qr } = createQRSchema.parse(req.body);
     const userId =
-      req.auth?.userRole === "ADMIN" ? uid : (req.auth?.userId as number);
+      req.auth?.userRole === "ADMIN"
+        ? (uid ?? (req.auth?.userId as number))
+        : (req.auth?.userId as number);
 
     // Validate that the QR type is allowed by the user's subscription plan
     if (req.auth?.userRole !== "ADMIN" && req.subscription?.plan) {

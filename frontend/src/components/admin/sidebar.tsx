@@ -1,5 +1,6 @@
 "use client";
-import { QrCode, ChevronDown, ChevronRight } from "lucide-react";
+
+import { ChevronDown, ChevronRight, Sparkles, ShieldCheck, Moon, Sun } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import clsx from "clsx";
 import { Role } from "@/lib/roles";
@@ -7,6 +8,7 @@ import { useState } from "react";
 import { useUIStore } from "@/stores/ui.store";
 import { useAuthStore } from "@/stores/auth.store";
 import { navigations, NavItem } from "@/lib/navigations";
+import { useMounted } from "@/hooks/use-mounted";
 
 function isItemActive(item: NavItem, pathname: string): boolean {
   if (item.href) {
@@ -27,6 +29,7 @@ interface SidebarItemProps {
   pathname: string;
   role: Role;
   level?: number;
+  isLight?: boolean;
 }
 
 function SidebarItem({
@@ -35,6 +38,7 @@ function SidebarItem({
   pathname,
   role,
   level = 0,
+  isLight = false,
 }: SidebarItemProps) {
   const router = useRouter();
   const active = isItemActive(item, pathname);
@@ -43,12 +47,12 @@ function SidebarItem({
   if (!hasAccess(item, role)) return null;
 
   const hasChildren = !!item.children?.length;
-
   const Icon = item.icon;
 
   return (
     <>
       <button
+        type="button"
         onClick={() => {
           if (hasChildren) {
             setOpen((o) => !o);
@@ -56,34 +60,46 @@ function SidebarItem({
             router.push(item.href);
           }
         }}
+        title={collapsed ? item.label : undefined}
         className={clsx(
-          "flex w-full items-cente py-3 text-sm transition",
+          "group relative flex w-full items-center rounded-xl py-2.5 text-sm transition-all duration-200 cursor-pointer",
           active
-            ? "bg-white/10 border-r-4 text-white font-semibold border-secondary"
-            : "hover:bg-white/5 text-white/70",
-          collapsed ? "justify-center" : "gap-3 px-5",
-          "items-center",
+            ? "bg-linear-to-r from-purple-600 to-indigo-600 text-white font-semibold shadow-lg shadow-purple-950/40"
+            : isLight
+              ? "text-slate-600 hover:text-purple-700 hover:bg-purple-50/80 border border-transparent hover:border-purple-200"
+              : "text-purple-200/75 hover:text-white hover:bg-[#1a113a]/70 border border-transparent hover:border-purple-500/30",
+          collapsed ? "justify-center px-2" : "gap-3 px-3.5",
         )}
         style={{
-          paddingLeft: collapsed ? undefined : 20 + level * 20,
+          paddingLeft: collapsed ? undefined : 14 + level * 16,
         }}
       >
         {Icon ? (
-          <Icon size={20} />
+          <Icon
+            size={18}
+            className={clsx(
+              "shrink-0 transition-colors duration-200",
+              active
+                ? "text-white"
+                : isLight
+                  ? "text-slate-400 group-hover:text-purple-600"
+                  : "text-slate-500 group-hover:text-purple-400",
+            )}
+          />
         ) : level > 0 ? (
           <span
             className={clsx(
-              "h-1.5 w-1.5 rounded-full",
-              active ? "bg-white" : "bg-white/70",
+              "h-1.5 w-1.5 rounded-full shrink-0",
+              active ? "bg-white" : isLight ? "bg-slate-300" : "bg-slate-600",
             )}
           />
         ) : null}
 
         {!collapsed && (
           <>
-            <span className="flex-1 text-left">{item.label}</span>
+            <span className="flex-1 text-left truncate">{item.label}</span>
             {hasChildren &&
-              (open ? <ChevronDown size={16} /> : <ChevronRight size={16} />)}
+              (open ? <ChevronDown size={15} /> : <ChevronRight size={15} />)}
           </>
         )}
       </button>
@@ -99,6 +115,7 @@ function SidebarItem({
             collapsed={collapsed}
             role={role}
             level={level + 1}
+            isLight={isLight}
           />
         ))}
     </>
@@ -107,50 +124,94 @@ function SidebarItem({
 
 export function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const sidebar = useUIStore((s) => s.sidebar);
-  const role = useAuthStore((s) => s.user?.role);
+  const theme = useUIStore((s) => s.theme);
+  const toggleTheme = useUIStore((s) => s.toggleTheme);
+  const { user, subscription } = useAuthStore();
+  const role = user?.role;
+
+  const mounted = useMounted();
 
   if (sidebar === "closed") {
     return null;
   }
 
+  const isLight = mounted && theme === "light";
   const collapsed = sidebar === "compact";
+  const isAdmin = role === "ADMIN";
 
   return (
     <aside
       className={clsx(
-        "flex h-screen flex-col bg-linear-120 from-purple-900 to-purple-700 transition-all duration-300",
+        "relative flex h-full min-h-screen flex-col overflow-hidden transition-all duration-300 select-none",
+        isLight
+          ? "bg-white border-r border-slate-200 text-slate-800 shadow-xs [color-scheme:light]"
+          : "bg-linear-to-b from-[#130b2e] via-[#0e0824] to-[#080416] border-r border-purple-900/35 text-slate-100 [color-scheme:dark]",
         collapsed ? "w-20" : "w-64",
       )}
     >
-      {/* Logo */}
+      {/* Subtle Ambient Glow (Dark Mode only) */}
+      {!isLight && (
+        <>
+          <div className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-purple-600/20 blur-3xl" />
+          <div className="pointer-events-none absolute -right-16 bottom-12 h-48 w-48 rounded-full bg-indigo-600/15 blur-3xl" />
+        </>
+      )}
 
-      <div
+      {/* Brand Header */}
+      <button
+        type="button"
+        onClick={() => router.push("/admin/dashboard")}
         className={clsx(
-          "border-border/40 flex border-b p-6",
-          collapsed ? "justify-center" : "gap-4",
+          "relative flex h-16 shrink-0 items-center px-4 transition-colors cursor-pointer",
+          isLight
+            ? "border-b border-slate-200 bg-white hover:bg-slate-50/80"
+            : "border-b border-purple-900/35 bg-[#12092b]/60 hover:bg-[#1a0f3b]/70",
+          collapsed ? "justify-center" : "gap-3",
         )}
       >
-        <div className="bg-secondary shadow-card flex h-11 w-11 items-center justify-center rounded-xl shrink-0">
-          <QrCode size={22} className="text-white" />
+        <div className="h-9 w-9 bg-linear-to-br from-purple-600 via-fuchsia-500 to-indigo-500 rounded-lg flex items-center justify-center font-bold text-base text-white shadow-lg shadow-purple-950/40 shrink-0">
+          QR
         </div>
 
         {!collapsed && (
-          <div>
-            <h1 className="text-base font-semibold text-sidebar-text">
-              QR Platform
-            </h1>
-
-            <p className="text-sidebar-muted text-xs uppercase">
-              Pro Dashboard
-            </p>
+          <div className="flex flex-col text-left min-w-0">
+            <span
+              className={clsx(
+                "font-bold text-base tracking-tight leading-tight",
+                isLight ? "text-slate-900" : "text-white",
+              )}
+            >
+              Smart{" "}
+              <span className="bg-linear-to-r from-purple-500 via-fuchsia-500 to-indigo-500 bg-clip-text text-transparent">
+                QR
+              </span>
+            </span>
+            <span
+              className={clsx(
+                "text-[10px] font-semibold uppercase tracking-widest",
+                isLight ? "text-purple-600" : "text-purple-300/60",
+              )}
+            >
+              {isAdmin ? "Admin Portal" : "Workspace"}
+            </span>
           </div>
         )}
-      </div>
+      </button>
 
       {/* Navigation */}
-
-      <nav className="flex-1 py-2">
+      <nav className="relative flex-1 min-h-0 overflow-y-auto px-3 py-4 space-y-1.5">
+        {!collapsed && (
+          <p
+            className={clsx(
+              "px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest",
+              isLight ? "text-slate-400" : "text-purple-300/40",
+            )}
+          >
+            Navigation
+          </p>
+        )}
         {navigations.map((item) => (
           <SidebarItem
             key={item.id}
@@ -158,39 +219,114 @@ export function Sidebar() {
             collapsed={collapsed}
             pathname={pathname}
             role={role as Role}
+            isLight={isLight}
           />
         ))}
       </nav>
 
-      {/* <div
-        className={clsx(
-          "border-white/10 border-t p-5",
-          collapsed ? "flex justify-center" : "",
-        )}
-      >
+      {/* Bottom Account & Quick Theme Switcher Card */}
+      {!collapsed && (
         <div
           className={clsx(
-            "overflow-hidden transition-all duration-300",
-            collapsed ? "w-0 opacity-0" : "w-auto opacity-100",
+            "relative shrink-0 p-3 border-t",
+            isLight
+              ? "bg-slate-50/80 border-slate-200"
+              : "bg-[#0c071d] border-purple-900/35",
           )}
         >
-          <div className="bg-secondary flex h-10 w-10 items-center justify-center rounded-full font-semibold text-white shrink-0">
-            AU
+          {/* Quick Theme Switcher Bar */}
+          <div className="flex items-center justify-between mb-2.5 px-1 text-xs">
+            <span
+              className={clsx(
+                "font-bold text-[11px] uppercase tracking-wider",
+                isLight ? "text-slate-500" : "text-purple-300/60",
+              )}
+            >
+              Theme
+            </span>
+            <div
+              className={clsx(
+                "inline-flex items-center rounded-lg p-0.5 border",
+                isLight
+                  ? "bg-white border-slate-200"
+                  : "bg-[#140b30] border-purple-900/40",
+              )}
+            >
+              <button
+                type="button"
+                onClick={() => theme !== "light" && toggleTheme()}
+                className={clsx(
+                  "flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold transition-all cursor-pointer",
+                  isLight
+                    ? "bg-purple-600 text-white shadow-xs"
+                    : "text-purple-300/60 hover:text-purple-200",
+                )}
+              >
+                <Sun size={11} /> Light
+              </button>
+              <button
+                type="button"
+                onClick={() => theme !== "dark" && toggleTheme()}
+                className={clsx(
+                  "flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold transition-all cursor-pointer",
+                  !isLight
+                    ? "bg-purple-600 text-white shadow-xs"
+                    : "text-slate-500 hover:text-slate-800",
+                )}
+              >
+                <Moon size={11} /> Dark
+              </button>
+            </div>
           </div>
 
-          {!collapsed && (
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-sidebar-text">
-                Aesthetic User
-              </p>
-
-              <p className="text-sidebar-muted truncate text-xs">
-                Premium Workspace
-              </p>
+          <div
+            className={clsx(
+              "relative overflow-hidden rounded-2xl p-3.5 shadow-sm transition-all",
+              isLight
+                ? "border border-purple-200 bg-white"
+                : "border border-purple-500/30 bg-linear-to-br from-[#1a103c] via-[#140b32] to-[#0f0826] shadow-black/40",
+            )}
+          >
+            <div className="absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-purple-600 via-fuchsia-500 to-indigo-500" />
+            <div className="flex items-center gap-2.5 mb-3">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-linear-to-br from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-950/50 shrink-0">
+                {isAdmin ? <ShieldCheck size={15} /> : <Sparkles size={15} />}
+              </div>
+              <div className="min-w-0">
+                <p
+                  className={clsx(
+                    "text-xs font-semibold truncate",
+                    isLight ? "text-slate-900" : "text-white",
+                  )}
+                >
+                  {isAdmin
+                    ? "Administrator"
+                    : subscription?.name ?? "Standard Plan"}
+                </p>
+                <p
+                  className={clsx(
+                    "text-[11px] truncate",
+                    isLight ? "text-slate-500" : "text-purple-200/60",
+                  )}
+                >
+                  {isAdmin
+                    ? "Full workspace access"
+                    : subscription?.subscriptionStatus ?? "Active"}
+                </p>
+              </div>
             </div>
-          )}
+            <button
+              type="button"
+              onClick={() =>
+                router.push(isAdmin ? "/admin/sub-plans" : "/admin/folders")
+              }
+              className="w-full rounded-xl bg-linear-to-r from-purple-600 to-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-md shadow-purple-950/40 transition hover:opacity-95 cursor-pointer"
+            >
+              {isAdmin ? "Manage Plans" : "View Folders"}
+            </button>
+          </div>
         </div>
-      </div> */}
+      )}
     </aside>
   );
 }

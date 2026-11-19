@@ -1,18 +1,17 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { useAuthStore } from "@/stores/auth.store";
 import { useUIStore } from "@/stores/ui.store";
-import { LogOut, Menu, User } from "lucide-react";
+import { useMounted } from "@/hooks/use-mounted";
+import { LogOut, Menu, Moon, Shield, Sparkles, Sun } from "lucide-react";
+import clsx from "clsx";
 
 export function Topbar() {
   const router = useRouter();
-
-  const { user, logout } = useAuthStore();
-
-  const { breadcrumbs, theme, toggleTheme, sidebar, setSidebar } = useUIStore();
+  const { user, subscription, logout } = useAuthStore();
+  const { breadcrumbs, sidebar, setSidebar, theme, toggleTheme } = useUIStore();
+  const mounted = useMounted();
 
   async function handleLogout() {
     logout();
@@ -23,60 +22,145 @@ export function Topbar() {
     setSidebar(sidebar === "open" ? "compact" : "open");
   }
 
-  return (
-    <header className="flex h-16 w-full py-1 items-center justify-between border-b border-border bg-surface px-6 bg-linear-120 from-purple-900 to-purple-700">
-      <div className="flex items-center gap-5">
-        <Button variant="ghost" size="icon" onClick={toggleSidebar}>
-          <Menu className="h-5 w-5 text-white" />
-        </Button>
+  const isLight = mounted && theme === "light";
 
-        <div className="flex flex-col gap-0">
-          <span className="text-lg font-bold text-white leading-tight">
-            {breadcrumbs?.[0]?.label}
+  const initials = (user?.name ?? "U")
+    .split(" ")
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+  const isAdmin = user?.role === "ADMIN";
+
+  return (
+    <header
+      className={clsx(
+        "flex h-16 w-full items-center justify-between px-5 backdrop-blur-md transition-colors duration-200",
+        isLight
+          ? "border-b border-slate-200 bg-white/95 text-slate-800 shadow-xs"
+          : "border-b border-purple-900/35 bg-[#0f0825]/90 text-slate-100",
+      )}
+    >
+      <div className="flex items-center gap-3.5 min-w-0">
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          aria-label="Toggle sidebar"
+          className={clsx(
+            "flex h-9 w-9 items-center justify-center rounded-xl border transition cursor-pointer",
+            isLight
+              ? "border-slate-200 bg-slate-100 text-slate-700 hover:border-purple-300 hover:bg-purple-50 hover:text-purple-700"
+              : "border-purple-900/40 bg-[#160d36]/70 text-purple-200 hover:border-purple-500/40 hover:bg-[#20134d] hover:text-white",
+          )}
+        >
+          <Menu className="h-4 w-4" />
+        </button>
+
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="h-2 w-2 rounded-full bg-linear-to-r from-purple-400 via-fuchsia-400 to-indigo-400 shrink-0" />
+          <span
+            className={clsx(
+              "text-base font-bold tracking-tight truncate",
+              isLight ? "text-slate-900" : "text-white",
+            )}
+          >
+            {breadcrumbs?.[0]?.label ?? "Dashboard"}
           </span>
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
-        {/* <Button size="icon" variant="ghost">
-          <Search className="h-4 w-4" />
-        </Button>
-
-        <Button size="icon" variant="ghost">
-          <Bell className="h-4 w-4" />
-        </Button>
-
-        <Button size="icon" variant="ghost" onClick={toggleTheme}>
-          {theme === "dark" ? (
-            <Sun className="h-4 w-4" />
-          ) : (
-            <Moon className="h-4 w-4" />
+      <div className="flex items-center gap-2.5">
+        {/* Theme Toggle Button (Dark / Light) */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          title={isLight ? "Switch to Midnight Purple (Dark Mode)" : "Switch to Crisp Light Mode"}
+          aria-label="Toggle color theme"
+          className={clsx(
+            "relative flex h-9 w-9 items-center justify-center rounded-xl border transition-all cursor-pointer group",
+            isLight
+              ? "border-slate-200 bg-slate-100 text-purple-700 hover:border-purple-300 hover:bg-purple-50"
+              : "border-purple-900/40 bg-[#160d36]/70 text-purple-200 hover:border-purple-500/40 hover:bg-[#20134d] hover:text-white",
           )}
-        </Button> */}
+        >
+          {isLight ? (
+            <Moon className="h-4 w-4 text-purple-600 transition-transform duration-300 group-hover:-rotate-12" />
+          ) : (
+            <Sun className="h-4 w-4 text-amber-300 transition-transform duration-300 group-hover:rotate-45" />
+          )}
+        </button>
 
-        <div className=" flex items-center gap-3 rounded-xl border border-border bg-background pr-4 py-0.5">
-          <div className="bg-primary text-primary-foreground flex h-9 w-9 items-center justify-center rounded-full">
-            <User className="h-5 w-5" />
+        {/* Role / Plan Badge */}
+        <div
+          className={clsx(
+            "hidden sm:flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold",
+            isLight
+              ? "border-purple-200 bg-purple-50 text-purple-800"
+              : "border-purple-500/30 bg-purple-500/15 text-purple-300",
+          )}
+        >
+          {isAdmin ? (
+            <>
+              <Shield className="h-3.5 w-3.5 text-fuchsia-500" />
+              <span>Admin</span>
+            </>
+          ) : (
+            <>
+              <Sparkles className="h-3.5 w-3.5 text-purple-500" />
+              <span>{subscription?.name ?? "Standard"}</span>
+            </>
+          )}
+        </div>
+
+        {/* User Profile */}
+        <div
+          className={clsx(
+            "flex items-center gap-2.5 rounded-xl border pl-1.5 pr-3.5 py-1",
+            isLight
+              ? "border-slate-200 bg-slate-50"
+              : "border-purple-900/40 bg-[#160d36]/70",
+          )}
+        >
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-linear-to-br from-purple-600 via-fuchsia-500 to-indigo-500 text-xs font-bold text-white shadow-sm">
+            {initials}
           </div>
 
-          <div className="hidden md:block">
-            <div className="max-w-40 truncate text-sm font-medium">
+          <div className="hidden md:block leading-tight">
+            <div
+              className={clsx(
+                "max-w-36 truncate text-xs font-semibold",
+                isLight ? "text-slate-900" : "text-white",
+              )}
+            >
               {user?.name ?? "User"}
             </div>
-            <div className="text-muted-foreground text-[10px]">
-              {user?.role}
+            <div
+              className={clsx(
+                "text-[11px] truncate max-w-36",
+                isLight ? "text-slate-500" : "text-purple-200/60",
+              )}
+            >
+              {user?.email ?? user?.role}
             </div>
           </div>
         </div>
 
-        <Button
-          variant="outline"
-          className={"rounded-sm"}
+        {/* Sign Out */}
+        <button
+          type="button"
           onClick={handleLogout}
+          className={clsx(
+            "flex h-9 items-center gap-2 rounded-xl border px-3.5 text-xs font-semibold transition cursor-pointer",
+            isLight
+              ? "border-slate-200 bg-slate-100 text-slate-700 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+              : "border-purple-900/40 bg-[#160d36]/70 text-purple-200 hover:border-purple-500/40 hover:bg-[#20134d] hover:text-white",
+          )}
         >
-          <LogOut className="mr-2 h-4 w-4" />
-          Logout
-        </Button>
+          <LogOut className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Sign Out</span>
+        </button>
       </div>
     </header>
   );
