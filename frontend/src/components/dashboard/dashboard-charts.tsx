@@ -17,17 +17,21 @@ import {
 } from "recharts";
 import {
   Activity,
+  ArrowRight,
   BarChart3,
   Globe2,
   MapPin,
   Monitor,
   Search,
   Smartphone,
+  Sparkles,
   Tablet,
   TrendingUp,
 } from "lucide-react";
 import clsx from "clsx";
 import { DeviceSplitItem, ScanVolumePoint } from "@/types/analytics";
+import { useUIStore } from "@/stores/ui.store";
+import { useMounted } from "@/hooks/use-mounted";
 
 const DEVICE_PALETTE = [
   "#a855f7", // purple-500
@@ -47,6 +51,9 @@ interface ScanVolumeCardProps {
 export function ScanVolumeCard({ scanVolume }: ScanVolumeCardProps) {
   const [range, setRange] = useState<RangeKey>(30);
   const [chartStyle, setChartStyle] = useState<ChartStyle>("area");
+  const theme = useUIStore((s) => s.theme);
+  const mounted = useMounted();
+  const isLight = mounted && theme === "light";
 
   const series = useMemo(() => {
     const map = new Map<string, number>();
@@ -83,20 +90,49 @@ export function ScanVolumeCard({ scanVolume }: ScanVolumeCardProps) {
   }, [series]);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-6 transition-colors hover:border-purple-500/40">
-      <div className="pointer-events-none absolute -right-24 -top-24 h-56 w-56 rounded-full bg-purple-600/15 blur-3xl" />
+    <div
+      className={clsx(
+        "relative overflow-hidden rounded-2xl border backdrop-blur-md p-6 transition-colors duration-200",
+        isLight
+          ? "bg-white border-slate-200/90 text-slate-900 shadow-sm hover:border-purple-300"
+          : "border-purple-500/20 bg-[#17103a]/75 text-white shadow-xl shadow-purple-950/20 hover:border-purple-500/40",
+      )}
+    >
+      <div
+        className={clsx(
+          "pointer-events-none absolute -right-24 -top-24 h-56 w-56 rounded-full blur-3xl",
+          isLight ? "bg-purple-300/25" : "bg-purple-600/15",
+        )}
+      />
 
       {/* Header */}
       <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-5">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-purple-600/20 to-indigo-600/20 border border-purple-500/30 text-purple-300">
-            <TrendingUp className="h-4 w-4" />
+          <span
+            className={clsx(
+              "flex h-9 w-9 items-center justify-center rounded-xl border",
+              isLight
+                ? "border-slate-200 bg-slate-100 text-black"
+                : "border-purple-500/30 bg-linear-to-br from-purple-600/20 to-indigo-600/20 text-white",
+            )}
+          >
+            <TrendingUp className={clsx("h-4 w-4", isLight ? "text-black" : "text-white")} />
           </span>
           <div>
-            <h3 className="text-base font-semibold tracking-tight text-white">
+            <h3
+              className={clsx(
+                "text-base font-semibold tracking-tight",
+                isLight ? "text-slate-900" : "text-white",
+              )}
+            >
               Scan Activity
             </h3>
-            <p className="text-xs text-purple-200/60">
+            <p
+              className={clsx(
+                "text-xs",
+                isLight ? "text-slate-500" : "text-purple-200/60",
+              )}
+            >
               Daily QR scan trends over the past {range} days
             </p>
           </div>
@@ -104,7 +140,14 @@ export function ScanVolumeCard({ scanVolume }: ScanVolumeCardProps) {
 
         {/* Interactive Controls */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-purple-900/40 bg-[#120a2a] p-1">
+          <div
+            className={clsx(
+              "inline-flex rounded-xl border p-1",
+              isLight
+                ? "border-slate-200 bg-slate-100"
+                : "border-purple-900/40 bg-[#120a2a]",
+            )}
+          >
             {([7, 14, 30] as RangeKey[]).map((days) => (
               <button
                 key={days}
@@ -114,7 +157,9 @@ export function ScanVolumeCard({ scanVolume }: ScanVolumeCardProps) {
                   "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer",
                   range === days
                     ? "bg-linear-to-r from-purple-600 to-indigo-600 text-white shadow-xs"
-                    : "text-purple-200/60 hover:text-white",
+                    : isLight
+                      ? "text-slate-600 hover:text-slate-900"
+                      : "text-purple-200/60 hover:text-white",
                 )}
               >
                 {days}D
@@ -122,7 +167,14 @@ export function ScanVolumeCard({ scanVolume }: ScanVolumeCardProps) {
             ))}
           </div>
 
-          <div className="inline-flex rounded-xl border border-purple-900/40 bg-[#120a2a] p-1">
+          <div
+            className={clsx(
+              "inline-flex rounded-xl border p-1",
+              isLight
+                ? "border-slate-200 bg-slate-100"
+                : "border-purple-900/40 bg-[#120a2a]",
+            )}
+          >
             <button
               type="button"
               onClick={() => setChartStyle("area")}
@@ -130,11 +182,15 @@ export function ScanVolumeCard({ scanVolume }: ScanVolumeCardProps) {
               className={clsx(
                 "flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer",
                 chartStyle === "area"
-                  ? "bg-[#20144a] text-purple-300"
-                  : "text-purple-200/60 hover:text-white",
+                  ? isLight
+                    ? "bg-white text-black shadow-xs"
+                    : "bg-[#20144a] text-white"
+                  : isLight
+                    ? "text-slate-600 hover:text-slate-900"
+                    : "text-purple-200/60 hover:text-white",
               )}
             >
-              <Activity className="h-3.5 w-3.5" />
+              <Activity className={clsx("h-3.5 w-3.5", isLight ? "text-black" : "text-white")} />
               Area
             </button>
             <button
@@ -144,55 +200,133 @@ export function ScanVolumeCard({ scanVolume }: ScanVolumeCardProps) {
               className={clsx(
                 "flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer",
                 chartStyle === "bar"
-                  ? "bg-[#20144a] text-purple-300"
-                  : "text-purple-200/60 hover:text-white",
+                  ? isLight
+                    ? "bg-white text-black shadow-xs"
+                    : "bg-[#20144a] text-white"
+                  : isLight
+                    ? "text-slate-600 hover:text-slate-900"
+                    : "text-purple-200/60 hover:text-white",
               )}
             >
-              <BarChart3 className="h-3.5 w-3.5" />
+              <BarChart3 className={clsx("h-3.5 w-3.5", isLight ? "text-black" : "text-white")} />
               Bar
             </button>
           </div>
         </div>
       </div>
 
-      {/* Period Summary */}
+      {/* Period Summary with Hover Icons and Text */}
       <div className="grid grid-cols-3 gap-3 mb-5">
-        <div className="group rounded-xl border border-purple-900/40 bg-[#130b2c]/80 px-3.5 py-2.5 transition-all hover:border-purple-500/40 hover:bg-[#1a0f3b]">
-          <div className="flex items-center justify-between">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-purple-300/60">
+        <div
+          className={clsx(
+            "group rounded-xl border px-3.5 py-2.5 transition-all",
+            isLight
+              ? "border-slate-200/80 bg-slate-50/80 hover:border-purple-300 hover:bg-purple-50/40 hover:shadow-xs"
+              : "border-purple-900/40 bg-[#130b2c]/80 hover:border-purple-500/40 hover:bg-[#1a0f3b]",
+          )}
+        >
+          <div className="flex items-center justify-between min-h-[18px]">
+            <p
+              className={clsx(
+                "text-[11px] font-medium uppercase tracking-wider transition-opacity duration-200 group-hover:opacity-0",
+                isLight ? "text-slate-500" : "text-purple-300/60",
+              )}
+            >
               Period Scans
             </p>
-            <span className="text-[10px] font-semibold text-purple-400 opacity-0 group-hover:opacity-100 transition-opacity">
+            <span
+              className={clsx(
+                "inline-flex items-center gap-1 text-[11px] font-bold opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap",
+                isLight ? "text-black" : "text-white",
+              )}
+            >
+              <Activity className={clsx("h-3 w-3 animate-pulse", isLight ? "text-black" : "text-white")} />
               Last {range}d
+              <ArrowRight className={clsx("h-3 w-3 transition-transform group-hover:translate-x-0.5", isLight ? "text-black" : "text-white")} />
             </span>
           </div>
-          <p className="mt-0.5 text-lg font-bold tabular-nums text-white">
+          <p
+            className={clsx(
+              "mt-0.5 text-lg font-bold tabular-nums",
+              isLight ? "text-slate-900" : "text-white",
+            )}
+          >
             {stats.total.toLocaleString()}
           </p>
         </div>
-        <div className="group rounded-xl border border-purple-900/40 bg-[#130b2c]/80 px-3.5 py-2.5 transition-all hover:border-purple-500/40 hover:bg-[#1a0f3b]">
-          <div className="flex items-center justify-between">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-purple-300/60">
+
+        <div
+          className={clsx(
+            "group rounded-xl border px-3.5 py-2.5 transition-all",
+            isLight
+              ? "border-slate-200/80 bg-slate-50/80 hover:border-purple-300 hover:bg-purple-50/40 hover:shadow-xs"
+              : "border-purple-900/40 bg-[#130b2c]/80 hover:border-purple-500/40 hover:bg-[#1a0f3b]",
+          )}
+        >
+          <div className="flex items-center justify-between min-h-[18px]">
+            <p
+              className={clsx(
+                "text-[11px] font-medium uppercase tracking-wider transition-opacity duration-200 group-hover:opacity-0",
+                isLight ? "text-slate-500" : "text-purple-300/60",
+              )}
+            >
               Daily Peak
             </p>
-            <span className="text-[10px] font-semibold text-purple-400 opacity-0 group-hover:opacity-100 transition-opacity">
-              Highest
+            <span
+              className={clsx(
+                "inline-flex items-center gap-1 text-[11px] font-bold opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap",
+                isLight ? "text-black" : "text-white",
+              )}
+            >
+              <TrendingUp className={clsx("h-3 w-3 animate-pulse", isLight ? "text-black" : "text-white")} />
+              Peak rate
+              <ArrowRight className={clsx("h-3 w-3 transition-transform group-hover:translate-x-0.5", isLight ? "text-black" : "text-white")} />
             </span>
           </div>
-          <p className="mt-0.5 text-lg font-bold tabular-nums text-purple-300">
+          <p
+            className={clsx(
+              "mt-0.5 text-lg font-bold tabular-nums",
+              isLight ? "text-purple-700" : "text-purple-300",
+            )}
+          >
             {stats.peak.toLocaleString()}
           </p>
         </div>
-        <div className="group rounded-xl border border-purple-900/40 bg-[#130b2c]/80 px-3.5 py-2.5 transition-all hover:border-purple-500/40 hover:bg-[#1a0f3b]">
-          <div className="flex items-center justify-between">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-purple-300/60">
+
+        <div
+          className={clsx(
+            "group rounded-xl border px-3.5 py-2.5 transition-all",
+            isLight
+              ? "border-slate-200/80 bg-slate-50/80 hover:border-indigo-300 hover:bg-indigo-50/40 hover:shadow-xs"
+              : "border-purple-900/40 bg-[#130b2c]/80 hover:border-purple-500/40 hover:bg-[#1a0f3b]",
+          )}
+        >
+          <div className="flex items-center justify-between min-h-[18px]">
+            <p
+              className={clsx(
+                "text-[11px] font-medium uppercase tracking-wider transition-opacity duration-200 group-hover:opacity-0",
+                isLight ? "text-slate-500" : "text-purple-300/60",
+              )}
+            >
               Daily Average
             </p>
-            <span className="text-[10px] font-semibold text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity">
-              Per day
+            <span
+              className={clsx(
+                "inline-flex items-center gap-1 text-[11px] font-bold opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap",
+                isLight ? "text-black" : "text-white",
+              )}
+            >
+              <Sparkles className={clsx("h-3 w-3 animate-pulse", isLight ? "text-black" : "text-white")} />
+              Daily avg
+              <ArrowRight className={clsx("h-3 w-3 transition-transform group-hover:translate-x-0.5", isLight ? "text-black" : "text-white")} />
             </span>
           </div>
-          <p className="mt-0.5 text-lg font-bold tabular-nums text-indigo-300">
+          <p
+            className={clsx(
+              "mt-0.5 text-lg font-bold tabular-nums",
+              isLight ? "text-indigo-700" : "text-indigo-300",
+            )}
+          >
             {stats.avg.toLocaleString()}
           </p>
         </div>
@@ -208,32 +342,32 @@ export function ScanVolumeCard({ scanVolume }: ScanVolumeCardProps) {
             >
               <defs>
                 <linearGradient id="scanAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#a855f7" stopOpacity={0.38} />
-                  <stop offset="60%" stopColor="#6366f1" stopOpacity={0.12} />
+                  <stop offset="0%" stopColor="#a855f7" stopOpacity={isLight ? 0.25 : 0.38} />
+                  <stop offset="60%" stopColor="#6366f1" stopOpacity={isLight ? 0.08 : 0.12} />
                   <stop offset="100%" stopColor="#6366f1" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="scanLineGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#c084fc" />
-                  <stop offset="50%" stopColor="#e879f9" />
-                  <stop offset="100%" stopColor="#818cf8" />
+                  <stop offset="0%" stopColor="#9333ea" />
+                  <stop offset="50%" stopColor="#c026d3" />
+                  <stop offset="100%" stopColor="#6366f1" />
                 </linearGradient>
               </defs>
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="#2a1c50"
+                stroke={isLight ? "#e2e8f0" : "#2a1c50"}
                 vertical={false}
               />
               <XAxis
                 dataKey="label"
-                stroke="#7c6f9e"
-                tick={{ fill: "#b5a8db", fontSize: 11 }}
+                stroke={isLight ? "#94a3b8" : "#7c6f9e"}
+                tick={{ fill: isLight ? "#64748b" : "#b5a8db", fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
                 minTickGap={20}
               />
               <YAxis
-                stroke="#7c6f9e"
-                tick={{ fill: "#b5a8db", fontSize: 11 }}
+                stroke={isLight ? "#94a3b8" : "#7c6f9e"}
+                tick={{ fill: isLight ? "#64748b" : "#b5a8db", fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
                 allowDecimals={false}
@@ -243,13 +377,35 @@ export function ScanVolumeCard({ scanVolume }: ScanVolumeCardProps) {
                 content={({ active, payload, label }) => {
                   if (!active || !payload?.length) return null;
                   return (
-                    <div className="rounded-xl border border-purple-500/35 bg-[#120a2a]/95 px-3.5 py-2.5 shadow-2xl backdrop-blur-md">
-                      <p className="text-[11px] font-medium text-purple-200/70">
+                    <div
+                      className={clsx(
+                        "rounded-xl border px-3.5 py-2.5 shadow-xl backdrop-blur-md",
+                        isLight
+                          ? "border-slate-200 bg-white/95 text-slate-900 shadow-slate-200/50"
+                          : "border-purple-500/35 bg-[#120a2a]/95 text-white shadow-2xl",
+                      )}
+                    >
+                      <p
+                        className={clsx(
+                          "text-[11px] font-medium",
+                          isLight ? "text-slate-500" : "text-purple-200/70",
+                        )}
+                      >
                         {label}
                       </p>
-                      <p className="mt-0.5 text-sm font-bold text-white tabular-nums">
+                      <p
+                        className={clsx(
+                          "mt-0.5 text-sm font-bold tabular-nums",
+                          isLight ? "text-slate-900" : "text-white",
+                        )}
+                      >
                         {Number(payload[0].value ?? 0).toLocaleString()}{" "}
-                        <span className="text-xs font-medium text-purple-300">
+                        <span
+                          className={clsx(
+                            "text-xs font-medium",
+                            isLight ? "text-purple-700" : "text-purple-300",
+                          )}
+                        >
                           scans
                         </span>
                       </p>
@@ -266,7 +422,7 @@ export function ScanVolumeCard({ scanVolume }: ScanVolumeCardProps) {
                 activeDot={{
                   r: 5,
                   fill: "#e879f9",
-                  stroke: "#0c081e",
+                  stroke: isLight ? "#ffffff" : "#0c081e",
                   strokeWidth: 2,
                 }}
               />
@@ -284,36 +440,58 @@ export function ScanVolumeCard({ scanVolume }: ScanVolumeCardProps) {
               </defs>
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="#2a1c50"
+                stroke={isLight ? "#e2e8f0" : "#2a1c50"}
                 vertical={false}
               />
               <XAxis
                 dataKey="label"
-                stroke="#7c6f9e"
-                tick={{ fill: "#b5a8db", fontSize: 11 }}
+                stroke={isLight ? "#94a3b8" : "#7c6f9e"}
+                tick={{ fill: isLight ? "#64748b" : "#b5a8db", fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
                 minTickGap={20}
               />
               <YAxis
-                stroke="#7c6f9e"
-                tick={{ fill: "#b5a8db", fontSize: 11 }}
+                stroke={isLight ? "#94a3b8" : "#7c6f9e"}
+                tick={{ fill: isLight ? "#64748b" : "#b5a8db", fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
                 allowDecimals={false}
               />
               <Tooltip
-                cursor={{ fill: "rgba(139, 92, 246, 0.08)" }}
+                cursor={{ fill: isLight ? "rgba(147, 51, 234, 0.05)" : "rgba(139, 92, 246, 0.08)" }}
                 content={({ active, payload, label }) => {
                   if (!active || !payload?.length) return null;
                   return (
-                    <div className="rounded-xl border border-purple-500/35 bg-[#120a2a]/95 px-3.5 py-2.5 shadow-2xl backdrop-blur-md">
-                      <p className="text-[11px] font-medium text-purple-200/70">
+                    <div
+                      className={clsx(
+                        "rounded-xl border px-3.5 py-2.5 shadow-xl backdrop-blur-md",
+                        isLight
+                          ? "border-slate-200 bg-white/95 text-slate-900 shadow-slate-200/50"
+                          : "border-purple-500/35 bg-[#120a2a]/95 text-white shadow-2xl",
+                      )}
+                    >
+                      <p
+                        className={clsx(
+                          "text-[11px] font-medium",
+                          isLight ? "text-slate-500" : "text-purple-200/70",
+                        )}
+                      >
                         {label}
                       </p>
-                      <p className="mt-0.5 text-sm font-bold text-white tabular-nums">
+                      <p
+                        className={clsx(
+                          "mt-0.5 text-sm font-bold tabular-nums",
+                          isLight ? "text-slate-900" : "text-white",
+                        )}
+                      >
                         {Number(payload[0].value ?? 0).toLocaleString()}{" "}
-                        <span className="text-xs font-medium text-purple-300">
+                        <span
+                          className={clsx(
+                            "text-xs font-medium",
+                            isLight ? "text-purple-700" : "text-purple-300",
+                          )}
+                        >
                           scans
                         </span>
                       </p>
@@ -348,6 +526,9 @@ function getDeviceIcon(device: string) {
 
 export function DeviceSplitCard({ deviceSplit }: DeviceSplitCardProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const theme = useUIStore((s) => s.theme);
+  const mounted = useMounted();
+  const isLight = mounted && theme === "light";
 
   const totalDeviceScans = useMemo(
     () => deviceSplit.reduce((sum, d) => sum + d.scans, 0),
@@ -360,16 +541,40 @@ export function DeviceSplitCard({ deviceSplit }: DeviceSplitCardProps) {
       : null;
 
   return (
-    <div className="rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-6 flex flex-col justify-between transition-colors hover:border-purple-500/40">
+    <div
+      className={clsx(
+        "rounded-2xl border backdrop-blur-md p-6 flex flex-col justify-between transition-colors duration-200",
+        isLight
+          ? "bg-white border-slate-200/90 text-slate-900 shadow-sm hover:border-purple-300"
+          : "border-purple-500/20 bg-[#17103a]/75 text-white shadow-xl shadow-purple-950/20 hover:border-purple-500/40",
+      )}
+    >
       <div className="flex items-center gap-2.5 mb-4">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-purple-600/20 to-indigo-600/20 border border-purple-500/30 text-indigo-300">
-          <Smartphone className="h-4 w-4" />
+        <span
+          className={clsx(
+            "flex h-9 w-9 items-center justify-center rounded-xl border",
+            isLight
+              ? "border-slate-200 bg-slate-100 text-black"
+              : "border-purple-500/30 bg-linear-to-br from-purple-600/20 to-indigo-600/20 text-white",
+          )}
+        >
+          <Smartphone className={clsx("h-4 w-4", isLight ? "text-black" : "text-white")} />
         </span>
         <div>
-          <h3 className="text-base font-semibold tracking-tight text-white">
+          <h3
+            className={clsx(
+              "text-base font-semibold tracking-tight",
+              isLight ? "text-slate-900" : "text-white",
+            )}
+          >
             Device Distribution
           </h3>
-          <p className="text-xs text-purple-200/60">
+          <p
+            className={clsx(
+              "text-xs",
+              isLight ? "text-slate-500" : "text-purple-200/60",
+            )}
+          >
             Scans grouped by device category
           </p>
         </div>
@@ -377,13 +582,30 @@ export function DeviceSplitCard({ deviceSplit }: DeviceSplitCardProps) {
 
       {deviceSplit.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center py-14 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-purple-900/40 bg-[#130b2c] text-purple-400/60 mb-3">
-            <Smartphone className="h-5 w-5" />
+          <div
+            className={clsx(
+              "flex h-12 w-12 items-center justify-center rounded-xl border mb-3",
+              isLight
+                ? "border-slate-200 bg-slate-100 text-black"
+                : "border-purple-900/40 bg-[#130b2c] text-white",
+            )}
+          >
+            <Smartphone className={clsx("h-5 w-5", isLight ? "text-black" : "text-white")} />
           </div>
-          <p className="text-sm font-semibold text-purple-200">
+          <p
+            className={clsx(
+              "text-sm font-semibold",
+              isLight ? "text-slate-700" : "text-purple-200",
+            )}
+          >
             No device data available yet
           </p>
-          <p className="mt-1 text-xs text-purple-300/50 max-w-52">
+          <p
+            className={clsx(
+              "mt-1 text-xs max-w-52",
+              isLight ? "text-slate-500" : "text-purple-300/50",
+            )}
+          >
             Device insights will appear automatically once scans are recorded.
           </p>
         </div>
@@ -418,12 +640,22 @@ export function DeviceSplitCard({ deviceSplit }: DeviceSplitCardProps) {
             </ResponsiveContainer>
 
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-2xl font-bold tabular-nums text-white">
+              <span
+                className={clsx(
+                  "text-2xl font-bold tabular-nums",
+                  isLight ? "text-slate-900" : "text-white",
+                )}
+              >
                 {focused
                   ? `${focused.percent}%`
                   : totalDeviceScans.toLocaleString()}
               </span>
-              <span className="text-[11px] font-medium text-purple-200/70 capitalize max-w-28 truncate">
+              <span
+                className={clsx(
+                  "text-[11px] font-medium capitalize max-w-28 truncate",
+                  isLight ? "text-slate-500" : "text-purple-200/70",
+                )}
+              >
                 {focused ? focused.device : "Total Scans"}
               </span>
             </div>
@@ -447,8 +679,12 @@ export function DeviceSplitCard({ deviceSplit }: DeviceSplitCardProps) {
                   className={clsx(
                     "w-full rounded-xl border px-3 py-2 text-left transition-all cursor-pointer",
                     isSelected
-                      ? "border-purple-500/50 bg-[#1e1346]"
-                      : "border-purple-900/40 bg-[#130b2c]/80 hover:border-purple-500/40",
+                      ? isLight
+                        ? "border-purple-400 bg-purple-50/70 shadow-xs"
+                        : "border-purple-500/50 bg-[#1e1346]"
+                      : isLight
+                        ? "border-slate-200/80 bg-slate-50/80 hover:border-purple-300 hover:bg-white hover:shadow-xs"
+                        : "border-purple-900/40 bg-[#130b2c]/80 hover:border-purple-500/40",
                   )}
                 >
                   <div className="flex items-center justify-between text-xs mb-1.5">
@@ -457,21 +693,45 @@ export function DeviceSplitCard({ deviceSplit }: DeviceSplitCardProps) {
                         className="h-2.5 w-2.5 rounded-full shrink-0"
                         style={{ backgroundColor: color }}
                       />
-                      <Icon className="h-3.5 w-3.5 text-purple-300/60 shrink-0" />
-                      <span className="font-semibold text-purple-100 capitalize truncate">
+                      <Icon
+                        className={clsx(
+                          "h-3.5 w-3.5 shrink-0",
+                          isLight ? "text-black" : "text-white",
+                        )}
+                      />
+                      <span
+                        className={clsx(
+                          "font-semibold capitalize truncate",
+                          isLight ? "text-slate-800" : "text-purple-100",
+                        )}
+                      >
                         {item.device}
                       </span>
                     </div>
                     <div className="flex items-center gap-2 shrink-0 tabular-nums">
-                      <span className="text-purple-300/60">
+                      <span
+                        className={clsx(
+                          isLight ? "text-slate-500" : "text-purple-300/60",
+                        )}
+                      >
                         {item.scans.toLocaleString()}
                       </span>
-                      <span className="font-bold text-white">
+                      <span
+                        className={clsx(
+                          "font-bold",
+                          isLight ? "text-slate-900" : "text-white",
+                        )}
+                      >
                         {item.percent}%
                       </span>
                     </div>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#110a26]">
+                  <div
+                    className={clsx(
+                      "h-1.5 w-full overflow-hidden rounded-full",
+                      isLight ? "bg-slate-200" : "bg-[#110a26]",
+                    )}
+                  >
                     <div
                       className="h-full rounded-full transition-all duration-500"
                       style={{
@@ -502,6 +762,9 @@ interface TopLocationsCardProps {
 export function TopLocationsCard({ locations }: TopLocationsCardProps) {
   const [query, setQuery] = useState("");
   const [mode, setMode] = useState<"list" | "chart">("list");
+  const theme = useUIStore((s) => s.theme);
+  const mounted = useMounted();
+  const isLight = mounted && theme === "light";
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -521,17 +784,41 @@ export function TopLocationsCard({ locations }: TopLocationsCardProps) {
   );
 
   return (
-    <div className="rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-6 transition-colors hover:border-purple-500/40">
+    <div
+      className={clsx(
+        "rounded-2xl border backdrop-blur-md p-6 transition-colors duration-200",
+        isLight
+          ? "bg-white border-slate-200/90 text-slate-900 shadow-sm hover:border-purple-300"
+          : "border-purple-500/20 bg-[#17103a]/75 text-white shadow-xl shadow-purple-950/20 hover:border-purple-500/40",
+      )}
+    >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-5">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-purple-600/20 to-indigo-600/20 border border-purple-500/30 text-indigo-300">
-            <Globe2 className="h-4 w-4" />
+          <span
+            className={clsx(
+              "flex h-9 w-9 items-center justify-center rounded-xl border",
+              isLight
+                ? "border-slate-200 bg-slate-100 text-black"
+                : "border-purple-500/30 bg-linear-to-br from-purple-600/20 to-indigo-600/20 text-white",
+            )}
+          >
+            <Globe2 className={clsx("h-4 w-4", isLight ? "text-black" : "text-white")} />
           </span>
           <div>
-            <h3 className="text-base font-semibold tracking-tight text-white">
+            <h3
+              className={clsx(
+                "text-base font-semibold tracking-tight",
+                isLight ? "text-slate-900" : "text-white",
+              )}
+            >
               Top Locations
             </h3>
-            <p className="text-xs text-purple-200/60">
+            <p
+              className={clsx(
+                "text-xs",
+                isLight ? "text-slate-500" : "text-purple-200/60",
+              )}
+            >
               Cities and countries with the most scans
             </p>
           </div>
@@ -539,25 +826,44 @@ export function TopLocationsCard({ locations }: TopLocationsCardProps) {
 
         <div className="flex items-center gap-2">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-purple-400/50" />
+            <Search
+              className={clsx(
+                "pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2",
+                isLight ? "text-black" : "text-white",
+              )}
+            />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter location..."
-              className="h-8 w-36 sm:w-44 rounded-lg border border-purple-900/50 bg-[#120a2a] pl-8 pr-2.5 text-xs text-slate-100 placeholder:text-purple-300/40 outline-none focus:border-purple-400 transition"
+              className={clsx(
+                "h-8 w-36 sm:w-44 rounded-lg border pl-8 pr-2.5 text-xs outline-none transition",
+                isLight
+                  ? "border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:border-purple-500 focus:bg-white"
+                  : "border-purple-900/50 bg-[#120a2a] text-slate-100 placeholder:text-purple-300/40 focus:border-purple-400",
+              )}
             />
           </div>
 
-          <div className="inline-flex rounded-lg border border-purple-900/40 bg-[#120a2a] p-0.5">
+          <div
+            className={clsx(
+              "inline-flex rounded-lg border p-0.5",
+              isLight
+                ? "border-slate-200 bg-slate-100"
+                : "border-purple-900/40 bg-[#120a2a]",
+            )}
+          >
             <button
               type="button"
               onClick={() => setMode("list")}
               className={clsx(
                 "px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer",
                 mode === "list"
-                  ? "bg-linear-to-r from-purple-600 to-indigo-600 text-white"
-                  : "text-purple-200/60 hover:text-white",
+                  ? "bg-linear-to-r from-purple-600 to-indigo-600 text-white shadow-xs"
+                  : isLight
+                    ? "text-slate-600 hover:text-slate-900"
+                    : "text-purple-200/60 hover:text-white",
               )}
             >
               List
@@ -568,8 +874,10 @@ export function TopLocationsCard({ locations }: TopLocationsCardProps) {
               className={clsx(
                 "px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer",
                 mode === "chart"
-                  ? "bg-linear-to-r from-purple-600 to-indigo-600 text-white"
-                  : "text-purple-200/60 hover:text-white",
+                  ? "bg-linear-to-r from-purple-600 to-indigo-600 text-white shadow-xs"
+                  : isLight
+                    ? "text-slate-600 hover:text-slate-900"
+                    : "text-purple-200/60 hover:text-white",
               )}
             >
               Chart
@@ -580,13 +888,30 @@ export function TopLocationsCard({ locations }: TopLocationsCardProps) {
 
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-purple-900/40 bg-[#130b2c] text-purple-400/60 mb-3">
-            <MapPin className="h-5 w-5" />
+          <div
+            className={clsx(
+              "flex h-12 w-12 items-center justify-center rounded-xl border mb-3",
+              isLight
+                ? "border-slate-200 bg-slate-100 text-black"
+                : "border-purple-900/40 bg-[#130b2c] text-white",
+            )}
+          >
+            <MapPin className={clsx("h-5 w-5", isLight ? "text-black" : "text-white")} />
           </div>
-          <p className="text-sm font-semibold text-purple-200">
+          <p
+            className={clsx(
+              "text-sm font-semibold",
+              isLight ? "text-slate-700" : "text-purple-200",
+            )}
+          >
             {query ? "No matching locations" : "No location data recorded yet"}
           </p>
-          <p className="mt-1 text-xs text-purple-300/50">
+          <p
+            className={clsx(
+              "mt-1 text-xs",
+              isLight ? "text-slate-500" : "text-purple-300/50",
+            )}
+          >
             {query
               ? "Try searching with a different city or country."
               : "Location analytics appear here as users scan your QR codes."}
@@ -597,28 +922,69 @@ export function TopLocationsCard({ locations }: TopLocationsCardProps) {
           {filtered.map((loc, idx) => (
             <div
               key={`${loc.city}-${loc.country}-${idx}`}
-              className="rounded-xl border border-purple-900/35 bg-[#130b2c]/80 px-3.5 py-2.5 transition hover:border-purple-500/40"
+              className={clsx(
+                "rounded-xl border px-3.5 py-2.5 transition",
+                isLight
+                  ? "border-slate-200/80 bg-slate-50/70 hover:border-purple-300 hover:bg-white hover:shadow-xs"
+                  : "border-purple-900/35 bg-[#130b2c]/80 hover:border-purple-500/40 hover:bg-[#1a0f3b]",
+              )}
             >
               <div className="flex items-center justify-between gap-2 text-xs mb-1.5">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-md bg-purple-500/15 border border-purple-500/25 text-[10px] font-bold text-purple-300 shrink-0">
+                  <span
+                    className={clsx(
+                      "flex h-5 w-5 items-center justify-center rounded-md border text-[10px] font-bold shrink-0",
+                      isLight
+                        ? "border-purple-200 bg-purple-100 text-purple-700"
+                        : "border-purple-500/25 bg-purple-500/15 text-purple-300",
+                    )}
+                  >
                     {idx + 1}
                   </span>
-                  <span className="font-semibold text-white truncate">
+                  <span
+                    className={clsx(
+                      "font-semibold truncate",
+                      isLight ? "text-slate-900" : "text-white",
+                    )}
+                  >
                     {loc.city}
                   </span>
-                  <span className="text-purple-200/60 truncate">{loc.country}</span>
+                  <span
+                    className={clsx(
+                      "truncate",
+                      isLight ? "text-slate-500" : "text-purple-200/60",
+                    )}
+                  >
+                    {loc.country}
+                  </span>
                 </div>
                 <div className="flex items-center gap-2.5 shrink-0 tabular-nums">
-                  <span className="text-purple-100 font-semibold">
+                  <span
+                    className={clsx(
+                      "font-semibold",
+                      isLight ? "text-slate-800" : "text-purple-100",
+                    )}
+                  >
                     {loc.scans.toLocaleString()} scans
                   </span>
-                  <span className="rounded-md bg-purple-500/15 px-1.5 py-0.5 text-[10px] font-bold text-purple-300">
+                  <span
+                    className={clsx(
+                      "rounded-md px-1.5 py-0.5 text-[10px] font-bold",
+                      isLight
+                        ? "bg-purple-100 text-purple-700"
+                        : "bg-purple-500/15 text-purple-300",
+                    )}
+                  >
                     {loc.percent}%
                   </span>
                 </div>
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#110a26]">
+              <div
+                className={clsx(
+                  "h-1.5 w-full overflow-hidden rounded-full",
+                  isLight ? "bg-slate-200" : "bg-[#110a26]",
+                )}
+              >
                 <div
                   className="h-full rounded-full bg-linear-to-r from-purple-500 via-fuchsia-500 to-indigo-500 transition-all duration-500"
                   style={{
@@ -645,13 +1011,13 @@ export function TopLocationsCard({ locations }: TopLocationsCardProps) {
               </defs>
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="#2a1c50"
+                stroke={isLight ? "#e2e8f0" : "#2a1c50"}
                 horizontal={false}
               />
               <XAxis
                 type="number"
-                stroke="#7c6f9e"
-                tick={{ fill: "#b5a8db", fontSize: 11 }}
+                stroke={isLight ? "#94a3b8" : "#7c6f9e"}
+                tick={{ fill: isLight ? "#64748b" : "#b5a8db", fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
               />
@@ -659,13 +1025,13 @@ export function TopLocationsCard({ locations }: TopLocationsCardProps) {
                 type="category"
                 dataKey="label"
                 width={130}
-                stroke="#7c6f9e"
-                tick={{ fill: "#cbd5e1", fontSize: 11 }}
+                stroke={isLight ? "#94a3b8" : "#7c6f9e"}
+                tick={{ fill: isLight ? "#475569" : "#cbd5e1", fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
               />
               <Tooltip
-                cursor={{ fill: "rgba(139, 92, 246, 0.08)" }}
+                cursor={{ fill: isLight ? "rgba(147, 51, 234, 0.05)" : "rgba(139, 92, 246, 0.08)" }}
                 content={({ active, payload }) => {
                   if (!active || !payload?.length) return null;
                   const row = payload[0].payload as {
@@ -674,11 +1040,28 @@ export function TopLocationsCard({ locations }: TopLocationsCardProps) {
                     percent: number;
                   };
                   return (
-                    <div className="rounded-xl border border-purple-500/35 bg-[#120a2a]/95 px-3 py-2 shadow-2xl">
-                      <p className="text-xs font-semibold text-white">
+                    <div
+                      className={clsx(
+                        "rounded-xl border px-3 py-2 shadow-xl",
+                        isLight
+                          ? "border-slate-200 bg-white/95 text-slate-900 shadow-slate-200/50"
+                          : "border-purple-500/35 bg-[#120a2a]/95 text-white shadow-2xl",
+                      )}
+                    >
+                      <p
+                        className={clsx(
+                          "text-xs font-semibold",
+                          isLight ? "text-slate-900" : "text-white",
+                        )}
+                      >
                         {row.label}
                       </p>
-                      <p className="text-xs text-purple-300 mt-0.5">
+                      <p
+                        className={clsx(
+                          "text-xs mt-0.5",
+                          isLight ? "text-purple-700" : "text-purple-300",
+                        )}
+                      >
                         {row.scans.toLocaleString()} scans ({row.percent}%)
                       </p>
                     </div>

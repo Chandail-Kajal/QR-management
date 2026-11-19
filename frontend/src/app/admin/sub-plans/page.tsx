@@ -28,6 +28,7 @@ import clsx from "clsx";
 import { CreateSubPlanValues, UpdateSubPlanValues } from "./validations";
 import { BreadcrumbItem, useUIStore } from "@/stores/ui.store";
 import { Breadcrumbs } from "@/components/bread-crumbs";
+import { useMounted } from "@/hooks/use-mounted";
 import {
   Dialog,
   DialogContent,
@@ -39,7 +40,9 @@ import {
 import { Button } from "@/components/ui/button";
 
 export default function SubPlanManagement() {
-  const { setBreadcrumbs } = useUIStore();
+  const { setBreadcrumbs, theme } = useUIStore();
+  const mounted = useMounted();
+  const isLight = mounted && theme === "light";
 
   useEffect(() => {
     const crumbs: BreadcrumbItem[] = [
@@ -125,30 +128,71 @@ export default function SubPlanManagement() {
   const freeCount = useMemo(() => rawPlans.filter((p) => p.isFree).length, [rawPlans]);
 
   return (
-    <div className="-m-6 min-h-[calc(100%+3rem)] bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] p-6 text-slate-100 selection:bg-purple-500/30 selection:text-purple-200">
+    <div
+      className={clsx(
+        "-m-6 min-h-[calc(100%+3rem)] p-6 transition-colors duration-200",
+        isLight
+          ? "bg-[#f5f6fc] text-slate-900 selection:bg-purple-500/20"
+          : "bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] text-slate-100 selection:bg-purple-500/30 selection:text-purple-200",
+      )}
+    >
       <div className="w-full space-y-6 pb-16">
-        <Breadcrumbs variant="dark" />
+        <Breadcrumbs variant={isLight ? "light" : "dark"} />
 
         {/* ================= HERO HEADER ================= */}
-        <section className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-6">
-          <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-purple-600/20 blur-3xl" />
-          <div className="pointer-events-none absolute -left-20 -bottom-24 h-56 w-56 rounded-full bg-indigo-600/20 blur-3xl" />
+        <section
+          className={clsx(
+            "relative overflow-hidden rounded-2xl border backdrop-blur-md p-6 transition-colors duration-200",
+            isLight
+              ? "bg-white border-slate-200/90 text-slate-900 shadow-sm"
+              : "border-purple-500/20 bg-[#17103a]/75 text-white shadow-xl shadow-purple-950/20",
+          )}
+        >
+          <div
+            className={clsx(
+              "pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full blur-3xl",
+              isLight ? "bg-purple-300/30" : "bg-purple-600/20",
+            )}
+          />
+          <div
+            className={clsx(
+              "pointer-events-none absolute -left-20 -bottom-24 h-56 w-56 rounded-full blur-3xl",
+              isLight ? "bg-indigo-300/25" : "bg-indigo-600/20",
+            )}
+          />
 
           <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-purple-500/15 px-3 py-1 text-xs font-medium text-purple-300">
-                <Zap className="h-3.5 w-3.5 text-fuchsia-400" />
+              <div
+                className={clsx(
+                  "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium",
+                  isLight
+                    ? "border-purple-200 bg-purple-50 text-purple-700"
+                    : "border-purple-500/30 bg-purple-500/15 text-purple-300",
+                )}
+              >
+                <Zap className="h-3.5 w-3.5 text-fuchsia-500" />
                 <span>Subscription Management</span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+              <h1
+                className={clsx(
+                  "text-2xl sm:text-3xl font-extrabold tracking-tight",
+                  isLight ? "text-slate-900" : "text-white",
+                )}
+              >
                 Subscription{" "}
-                <span className="bg-linear-to-r from-purple-400 via-fuchsia-400 to-indigo-400 bg-clip-text text-transparent">
+                <span className="bg-linear-to-r from-purple-600 via-fuchsia-600 to-indigo-600 dark:from-purple-400 dark:via-fuchsia-400 dark:to-indigo-400 bg-clip-text text-transparent">
                   Plans
                 </span>
               </h1>
 
-              <p className="text-sm text-purple-200/70">
+              <p
+                className={clsx(
+                  "text-sm",
+                  isLight ? "text-slate-600" : "text-purple-200/70",
+                )}
+              >
                 Configure plan pricing tiers, scan allowances, folder limits, and feature permissions for your users.
               </p>
             </div>
@@ -157,7 +201,7 @@ export default function SubPlanManagement() {
               <button
                 type="button"
                 onClick={handleCreate}
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-linear-to-r from-purple-600 to-indigo-600 px-5 text-xs font-bold text-white shadow-lg shadow-purple-950/50 transition-all hover:opacity-95 hover:-translate-y-0.5 cursor-pointer"
+                className="inline-flex h-10 items-center gap-2 rounded-xl bg-linear-to-r from-purple-600 to-indigo-600 px-5 text-xs font-bold text-white shadow-lg shadow-purple-600/25 transition-all hover:opacity-95 hover:-translate-y-0.5 cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
                 Add New Plan
@@ -166,21 +210,40 @@ export default function SubPlanManagement() {
           </div>
 
           {/* Quick Stats Strip */}
-          <div className="relative mt-5 pt-5 border-t border-purple-900/35 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div
+            className={clsx(
+              "relative mt-5 pt-5 border-t grid grid-cols-1 sm:grid-cols-3 gap-3",
+              isLight ? "border-slate-200" : "border-purple-900/35",
+            )}
+          >
             <button
               type="button"
               onClick={() => setStatusFilter("all")}
               className={clsx(
                 "rounded-xl border px-3.5 py-2.5 text-left transition cursor-pointer",
                 statusFilter === "all"
-                  ? "border-purple-500/50 bg-purple-500/20"
-                  : "border-purple-900/40 bg-[#130b2c]/80 hover:border-purple-500/40 hover:bg-[#1a0f3a]",
+                  ? isLight
+                    ? "border-purple-400 bg-purple-50 shadow-xs"
+                    : "border-purple-500/50 bg-purple-500/20"
+                  : isLight
+                    ? "border-slate-200/80 bg-slate-50/80 hover:border-purple-300 hover:bg-white"
+                    : "border-purple-900/40 bg-[#130b2c]/80 hover:border-purple-500/40 hover:bg-[#1a0f3a]",
               )}
             >
-              <p className="text-[11px] uppercase tracking-wider text-purple-200/60 font-semibold">
+              <p
+                className={clsx(
+                  "text-[11px] uppercase tracking-wider font-semibold",
+                  isLight ? "text-slate-500" : "text-purple-200/60",
+                )}
+              >
                 Total Configured Plans
               </p>
-              <p className="mt-0.5 text-lg font-bold tabular-nums text-white">
+              <p
+                className={clsx(
+                  "mt-0.5 text-lg font-bold tabular-nums",
+                  isLight ? "text-slate-900" : "text-white",
+                )}
+              >
                 {rawPlans.length}
               </p>
             </button>
@@ -191,17 +254,31 @@ export default function SubPlanManagement() {
               className={clsx(
                 "rounded-xl border px-3.5 py-2.5 text-left transition cursor-pointer",
                 statusFilter === "active"
-                  ? "border-emerald-500/50 bg-emerald-500/20"
-                  : "border-purple-900/40 bg-[#130b2c]/80 hover:border-purple-500/40 hover:bg-[#1a0f3a]",
+                  ? isLight
+                    ? "border-emerald-400 bg-emerald-50 shadow-xs"
+                    : "border-emerald-500/50 bg-emerald-500/20"
+                  : isLight
+                    ? "border-slate-200/80 bg-slate-50/80 hover:border-emerald-300 hover:bg-white"
+                    : "border-purple-900/40 bg-[#130b2c]/80 hover:border-purple-500/40 hover:bg-[#1a0f3a]",
               )}
             >
               <div className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                <p className="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <p
+                  className={clsx(
+                    "text-[11px] uppercase tracking-wider font-semibold",
+                    isLight ? "text-emerald-700" : "text-emerald-300",
+                  )}
+                >
                   Active Plans
                 </p>
               </div>
-              <p className="mt-0.5 text-lg font-bold tabular-nums text-emerald-300">
+              <p
+                className={clsx(
+                  "mt-0.5 text-lg font-bold tabular-nums",
+                  isLight ? "text-emerald-700" : "text-emerald-300",
+                )}
+              >
                 {activeCount}
               </p>
             </button>
@@ -212,17 +289,31 @@ export default function SubPlanManagement() {
               className={clsx(
                 "rounded-xl border px-3.5 py-2.5 text-left transition cursor-pointer",
                 statusFilter === "free"
-                  ? "border-fuchsia-500/50 bg-fuchsia-500/20"
-                  : "border-purple-900/40 bg-[#130b2c]/80 hover:border-purple-500/40 hover:bg-[#1a0f3a]",
+                  ? isLight
+                    ? "border-fuchsia-400 bg-fuchsia-50 shadow-xs"
+                    : "border-fuchsia-500/50 bg-fuchsia-500/20"
+                  : isLight
+                    ? "border-slate-200/80 bg-slate-50/80 hover:border-fuchsia-300 hover:bg-white"
+                    : "border-purple-900/40 bg-[#130b2c]/80 hover:border-purple-500/40 hover:bg-[#1a0f3a]",
               )}
             >
               <div className="flex items-center gap-1.5">
-                <Sparkles className="h-3 w-3 text-fuchsia-400" />
-                <p className="text-[11px] uppercase tracking-wider text-fuchsia-300 font-semibold">
+                <Sparkles className="h-3 w-3 text-fuchsia-500" />
+                <p
+                  className={clsx(
+                    "text-[11px] uppercase tracking-wider font-semibold",
+                    isLight ? "text-fuchsia-700" : "text-fuchsia-300",
+                  )}
+                >
                   Free Tier Plans
                 </p>
               </div>
-              <p className="mt-0.5 text-lg font-bold tabular-nums text-fuchsia-300">
+              <p
+                className={clsx(
+                  "mt-0.5 text-lg font-bold tabular-nums",
+                  isLight ? "text-fuchsia-700" : "text-fuchsia-300",
+                )}
+              >
                 {freeCount}
               </p>
             </button>
@@ -230,28 +321,57 @@ export default function SubPlanManagement() {
         </section>
 
         {/* ================= CONTROLS & SEARCH BAR ================= */}
-        <section className="flex flex-col gap-3 rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-3 sm:flex-row sm:items-center sm:justify-between">
+        <section
+          className={clsx(
+            "flex flex-col gap-3 rounded-2xl border backdrop-blur-md p-3 sm:flex-row sm:items-center sm:justify-between transition-colors duration-200",
+            isLight
+              ? "border-slate-200/90 bg-white text-slate-900 shadow-sm"
+              : "border-purple-500/20 bg-[#17103a]/75 text-white shadow-xl shadow-purple-950/20",
+          )}
+        >
           <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-purple-400/60" />
+            <Search
+              className={clsx(
+                "absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4",
+                isLight ? "text-slate-400" : "text-purple-400/60",
+              )}
+            />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search plans by name or description..."
-              className="h-10 w-full rounded-xl border border-purple-500/25 bg-[#120a2a] pl-10 pr-9 text-xs text-white placeholder:text-purple-300/40 transition focus:border-purple-400 focus:outline-none focus:ring-1 focus:ring-purple-400"
+              className={clsx(
+                "h-10 w-full rounded-xl border pl-10 pr-9 text-xs transition focus:outline-none focus:ring-1",
+                isLight
+                  ? "border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:border-purple-500 focus:bg-white focus:ring-purple-500"
+                  : "border-purple-500/25 bg-[#120a2a] text-white placeholder:text-purple-300/40 focus:border-purple-400 focus:ring-purple-400",
+              )}
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-purple-300/60 hover:text-purple-200 cursor-pointer"
+                className={clsx(
+                  "absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer transition",
+                  isLight
+                    ? "text-slate-400 hover:text-slate-600"
+                    : "text-purple-300/60 hover:text-purple-200",
+                )}
               >
                 <X className="h-4 w-4" />
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-1 rounded-xl border border-purple-500/25 bg-[#120a2a] p-1">
+          <div
+            className={clsx(
+              "flex items-center gap-1 rounded-xl border p-1",
+              isLight
+                ? "border-slate-200 bg-slate-100"
+                : "border-purple-500/25 bg-[#120a2a]",
+            )}
+          >
             {[
               { id: "all" as const, label: "All Plans" },
               { id: "active" as const, label: "Active" },
@@ -265,7 +385,9 @@ export default function SubPlanManagement() {
                   "rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer",
                   statusFilter === tab.id
                     ? "bg-purple-600 text-white shadow"
-                    : "text-purple-300/70 hover:text-purple-200",
+                    : isLight
+                      ? "text-slate-600 hover:text-slate-900"
+                      : "text-purple-300/70 hover:text-purple-200",
                 )}
               >
                 {tab.label}
@@ -276,27 +398,70 @@ export default function SubPlanManagement() {
 
         {/* Section title count */}
         <div className="flex items-center justify-between px-1">
-          <div className="text-xs font-bold uppercase tracking-wider text-purple-300/80">
+          <div
+            className={clsx(
+              "text-xs font-bold uppercase tracking-wider",
+              isLight ? "text-slate-600" : "text-purple-300/80",
+            )}
+          >
             Available Plans · {filteredPlans.length}
           </div>
         </div>
 
         {/* ================= PLANS TABLE ================= */}
         {isLoading ? (
-          <div className="flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-2xl border border-purple-500/20 bg-[#17103a]/50 p-12 text-center">
-            <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
-            <p className="text-sm font-medium text-purple-200/70">Loading subscription plans...</p>
+          <div
+            className={clsx(
+              "flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-2xl border p-12 text-center",
+              isLight
+                ? "border-slate-200 bg-white"
+                : "border-purple-500/20 bg-[#17103a]/50",
+            )}
+          >
+            <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
+            <p
+              className={clsx(
+                "text-sm font-medium",
+                isLight ? "text-slate-500" : "text-purple-200/70",
+              )}
+            >
+              Loading subscription plans...
+            </p>
           </div>
         ) : filteredPlans.length === 0 ? (
-          <div className="flex min-h-[320px] flex-col items-center justify-center gap-4 rounded-2xl border border-purple-500/20 bg-[#17103a]/50 p-12 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-purple-500/30 bg-purple-500/15 text-purple-300 shadow-lg shadow-purple-950/40">
-              <Zap className="h-7 w-7 text-fuchsia-400" />
+          <div
+            className={clsx(
+              "flex min-h-[320px] flex-col items-center justify-center gap-4 rounded-2xl border p-12 text-center",
+              isLight
+                ? "border-slate-200 bg-white"
+                : "border-purple-500/20 bg-[#17103a]/50",
+            )}
+          >
+            <div
+              className={clsx(
+                "flex h-14 w-14 items-center justify-center rounded-2xl border shadow-lg",
+                isLight
+                  ? "border-purple-200 bg-purple-50 text-purple-700 shadow-purple-500/10"
+                  : "border-purple-500/30 bg-purple-500/15 text-purple-300 shadow-purple-950/40",
+              )}
+            >
+              <Zap className="h-7 w-7 text-fuchsia-500" />
             </div>
             <div className="max-w-md space-y-1">
-              <h3 className="text-base font-bold text-white">
+              <h3
+                className={clsx(
+                  "text-base font-bold",
+                  isLight ? "text-slate-900" : "text-white",
+                )}
+              >
                 {search ? "No matching plans found" : "No subscription plans created"}
               </h3>
-              <p className="text-xs text-purple-200/60">
+              <p
+                className={clsx(
+                  "text-xs",
+                  isLight ? "text-slate-500" : "text-purple-200/60",
+                )}
+              >
                 {search
                   ? `No plans matched "${search}". Try searching another name.`
                   : "Create your first plan to start offering tiers and QR limits to users."}
@@ -305,18 +470,32 @@ export default function SubPlanManagement() {
             <button
               type="button"
               onClick={handleCreate}
-              className="inline-flex h-9 items-center gap-2 rounded-xl bg-linear-to-r from-purple-600 to-indigo-600 px-4 text-xs font-bold text-white shadow-lg shadow-purple-950/50 hover:opacity-95 cursor-pointer"
+              className="inline-flex h-9 items-center gap-2 rounded-xl bg-linear-to-r from-purple-600 to-indigo-600 px-4 text-xs font-bold text-white shadow-lg shadow-purple-600/25 hover:opacity-95 cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               Add Plan
             </button>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md shadow-xl shadow-black/40">
+          <div
+            className={clsx(
+              "overflow-hidden rounded-2xl border backdrop-blur-md shadow-xl",
+              isLight
+                ? "border-slate-200/90 bg-white text-slate-900 shadow-slate-200/50"
+                : "border-purple-500/20 bg-[#17103a]/75 text-white shadow-black/40",
+            )}
+          >
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-purple-500/15 bg-purple-950/40 text-[11px] font-semibold uppercase tracking-wider text-purple-200/70">
+                  <tr
+                    className={clsx(
+                      "border-b text-[11px] font-semibold uppercase tracking-wider",
+                      isLight
+                        ? "border-slate-200 bg-slate-50 text-slate-500"
+                        : "border-purple-500/15 bg-purple-950/40 text-purple-200/70",
+                    )}
+                  >
                     <th className="px-5 py-3.5">Plan Name</th>
                     <th className="px-4 py-3.5">Pricing</th>
                     <th className="px-4 py-3.5">Billing Cycle</th>
@@ -325,29 +504,65 @@ export default function SubPlanManagement() {
                     <th className="px-5 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-purple-900/30">
+                <tbody
+                  className={clsx(
+                    "divide-y",
+                    isLight ? "divide-slate-200/80" : "divide-purple-900/30",
+                  )}
+                >
                   {filteredPlans.map((plan) => (
                     <tr
                       key={plan.id}
-                      className="group transition-colors hover:bg-purple-500/10"
+                      className={clsx(
+                        "group transition-colors",
+                        isLight
+                          ? "hover:bg-slate-50/80"
+                          : "hover:bg-purple-500/10",
+                      )}
                     >
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-purple-500/30 bg-purple-500/15 text-purple-300">
-                            <Zap className="h-4 w-4 text-fuchsia-400" />
+                          <div
+                            className={clsx(
+                              "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border",
+                              isLight
+                                ? "border-purple-200 bg-purple-50 text-purple-700"
+                                : "border-purple-500/30 bg-purple-500/15 text-purple-300",
+                            )}
+                          >
+                            <Zap className="h-4 w-4 text-fuchsia-500" />
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="font-bold text-white transition-colors group-hover:text-purple-300">
+                              <span
+                                className={clsx(
+                                  "font-bold transition-colors",
+                                  isLight
+                                    ? "text-slate-900 group-hover:text-purple-700"
+                                    : "text-white group-hover:text-purple-300",
+                                )}
+                              >
                                 {plan.name}
                               </span>
                               {plan.isFree && (
-                                <span className="inline-flex items-center text-[10px] font-bold uppercase tracking-wider border border-emerald-500/30 bg-emerald-500/15 text-emerald-300 rounded-full px-2 py-0.2">
+                                <span
+                                  className={clsx(
+                                    "inline-flex items-center text-[10px] font-bold uppercase tracking-wider border rounded-full px-2 py-0.2",
+                                    isLight
+                                      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                                      : "border-emerald-500/30 bg-emerald-500/15 text-emerald-300",
+                                  )}
+                                >
                                   Free
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-purple-300/50 line-clamp-1 max-w-xs">
+                            <div
+                              className={clsx(
+                                "text-[11px] line-clamp-1 max-w-xs",
+                                isLight ? "text-slate-500" : "text-purple-300/50",
+                              )}
+                            >
                               {plan.description || "Standard subscription tier"}
                             </div>
                           </div>
@@ -355,13 +570,25 @@ export default function SubPlanManagement() {
                       </td>
 
                       <td className="px-4 py-3.5">
-                        <span className="font-extrabold text-sm text-fuchsia-300">
+                        <span
+                          className={clsx(
+                            "font-extrabold text-sm",
+                            isLight ? "text-purple-700" : "text-fuchsia-300",
+                          )}
+                        >
                           {plan.isFree ? "Free" : `${plan.currency} ${plan.price}`}
                         </span>
                       </td>
 
-                      <td className="px-4 py-3.5 text-purple-200/70">
-                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-purple-500/20 bg-purple-500/10 px-2.5 py-1 text-xs font-semibold text-purple-300">
+                      <td className="px-4 py-3.5">
+                        <span
+                          className={clsx(
+                            "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold",
+                            isLight
+                              ? "border-purple-200 bg-purple-50 text-purple-700"
+                              : "border-purple-500/20 bg-purple-500/10 text-purple-300",
+                          )}
+                        >
                           Every {plan.intervalValue} {plan.intervalType.toLowerCase()}
                         </span>
                       </td>
@@ -373,19 +600,36 @@ export default function SubPlanManagement() {
                               {plan.allowedQRTypes.slice(0, 3).map((t) => (
                                 <span
                                   key={t}
-                                  className="inline-flex items-center text-[10px] font-semibold border border-purple-500/30 bg-purple-500/15 text-purple-300 rounded-md px-1.5 py-0.5"
+                                  className={clsx(
+                                    "inline-flex items-center text-[10px] font-semibold border rounded-md px-1.5 py-0.5",
+                                    isLight
+                                      ? "border-purple-200 bg-purple-50 text-purple-700"
+                                      : "border-purple-500/30 bg-purple-500/15 text-purple-300",
+                                  )}
                                 >
                                   {t}
                                 </span>
                               ))}
                               {plan.allowedQRTypes.length > 3 && (
-                                <span className="text-[10px] text-purple-300/60 font-semibold self-center">
+                                <span
+                                  className={clsx(
+                                    "text-[10px] font-semibold self-center",
+                                    isLight ? "text-slate-500" : "text-purple-300/60",
+                                  )}
+                                >
                                   +{plan.allowedQRTypes.length - 3} more
                                 </span>
                               )}
                             </>
                           ) : (
-                            <span className="text-purple-300/40 text-xs italic">All types</span>
+                            <span
+                              className={clsx(
+                                "text-xs italic",
+                                isLight ? "text-slate-400" : "text-purple-300/40",
+                              )}
+                            >
+                              All types
+                            </span>
                           )}
                         </div>
                       </td>

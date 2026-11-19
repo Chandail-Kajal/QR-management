@@ -55,7 +55,7 @@ export function Topbar() {
               : "border-purple-900/40 bg-[#160d36]/70 text-purple-200 hover:border-purple-500/40 hover:bg-[#20134d] hover:text-white",
           )}
         >
-          <Menu className="h-4 w-4" />
+          <Menu className={clsx("h-4 w-4", isLight ? "text-black" : "text-white")} />
         </button>
 
         <div className="flex items-center gap-2.5 min-w-0">
@@ -81,14 +81,14 @@ export function Topbar() {
           className={clsx(
             "relative flex h-9 w-9 items-center justify-center rounded-xl border transition-all cursor-pointer group",
             isLight
-              ? "border-slate-200 bg-slate-100 text-purple-700 hover:border-purple-300 hover:bg-purple-50"
-              : "border-purple-900/40 bg-[#160d36]/70 text-purple-200 hover:border-purple-500/40 hover:bg-[#20134d] hover:text-white",
+              ? "border-slate-200 bg-slate-100 text-black hover:border-purple-300 hover:bg-purple-50"
+              : "border-purple-900/40 bg-[#160d36]/70 text-white hover:border-purple-500/40 hover:bg-[#20134d]",
           )}
         >
           {isLight ? (
-            <Moon className="h-4 w-4 text-purple-600 transition-transform duration-300 group-hover:-rotate-12" />
+            <Moon className="h-4 w-4 text-black transition-transform duration-300 group-hover:-rotate-12" />
           ) : (
-            <Sun className="h-4 w-4 text-amber-300 transition-transform duration-300 group-hover:rotate-45" />
+            <Sun className="h-4 w-4 text-white transition-transform duration-300 group-hover:rotate-45" />
           )}
         </button>
 
@@ -97,18 +97,18 @@ export function Topbar() {
           className={clsx(
             "hidden sm:flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold",
             isLight
-              ? "border-purple-200 bg-purple-50 text-purple-800"
+              ? "border-purple-200 bg-purple-50 text-slate-800"
               : "border-purple-500/30 bg-purple-500/15 text-purple-300",
           )}
         >
           {isAdmin ? (
             <>
-              <Shield className="h-3.5 w-3.5 text-fuchsia-500" />
+              <Shield className={clsx("h-3.5 w-3.5", isLight ? "text-black" : "text-white")} />
               <span>Admin</span>
             </>
           ) : (
             <>
-              <Sparkles className="h-3.5 w-3.5 text-purple-500" />
+              <Sparkles className={clsx("h-3.5 w-3.5", isLight ? "text-black" : "text-white")} />
               <span>{subscription?.name ?? "Standard"}</span>
             </>
           )}
@@ -158,7 +158,7 @@ export function Topbar() {
               : "border-purple-900/40 bg-[#160d36]/70 text-purple-200 hover:border-purple-500/40 hover:bg-[#20134d] hover:text-white",
           )}
         >
-          <LogOut className="h-3.5 w-3.5" />
+          <LogOut className={clsx("h-3.5 w-3.5", isLight ? "text-black" : "text-white")} />
           <span className="hidden sm:inline">Sign Out</span>
         </button>
       </div>

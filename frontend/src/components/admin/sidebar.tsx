@@ -82,15 +82,15 @@ function SidebarItem({
               active
                 ? "text-white"
                 : isLight
-                  ? "text-slate-400 group-hover:text-purple-600"
-                  : "text-slate-500 group-hover:text-purple-400",
+                  ? "text-black"
+                  : "text-white",
             )}
           />
         ) : level > 0 ? (
           <span
             className={clsx(
               "h-1.5 w-1.5 rounded-full shrink-0",
-              active ? "bg-white" : isLight ? "bg-slate-300" : "bg-slate-600",
+              active ? "bg-white" : isLight ? "bg-black" : "bg-white",
             )}
           />
         ) : null}
@@ -99,7 +99,17 @@ function SidebarItem({
           <>
             <span className="flex-1 text-left truncate">{item.label}</span>
             {hasChildren &&
-              (open ? <ChevronDown size={15} /> : <ChevronRight size={15} />)}
+              (open ? (
+                <ChevronDown
+                  size={15}
+                  className={active ? "text-white" : isLight ? "text-black" : "text-white"}
+                />
+              ) : (
+                <ChevronRight
+                  size={15}
+                  className={active ? "text-white" : isLight ? "text-black" : "text-white"}
+                />
+              ))}
           </>
         )}
       </button>

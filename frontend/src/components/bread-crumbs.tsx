@@ -24,7 +24,7 @@ export const Breadcrumbs = ({
             <ChevronRight
               className={clsx(
                 "h-3.5 w-3.5",
-                isDark ? "text-purple-400/40" : "text-text-muted",
+                isDark ? "text-white" : "text-black",
               )}
             />
           )}

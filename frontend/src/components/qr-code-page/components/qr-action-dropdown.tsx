@@ -19,6 +19,9 @@ import {
 import QRCode from "qrcode";
 import { toast } from "sonner";
 import { TQRDTO } from "@/types";
+import { useUIStore } from "@/stores/ui.store";
+import { useMounted } from "@/hooks/use-mounted";
+import clsx from "clsx";
 
 export function QRActionsDropdown({
   qr,
@@ -33,6 +36,10 @@ export function QRActionsDropdown({
   onAnalytics: (id: number | string) => void;
   onPreview?: (qr: TQRDTO) => void;
 }) {
+  const theme = useUIStore((s) => s.theme);
+  const mounted = useMounted();
+  const isLight = mounted && theme === "light";
+
   const copyLink = async () => {
     await navigator.clipboard.writeText(`${window.location.origin}/r/${qr.token}`);
     toast.success("QR redirect link copied");
@@ -68,66 +75,101 @@ export function QRActionsDropdown({
         <button
           type="button"
           aria-label="More actions"
-          className="flex h-8 w-8 items-center justify-center rounded-lg border border-purple-900/40 bg-[#18103c] text-purple-300 transition-all hover:border-purple-500/40 hover:bg-purple-600/20 hover:text-white cursor-pointer"
+          className={clsx(
+            "flex h-8 w-8 items-center justify-center rounded-lg border transition-all cursor-pointer",
+            isLight
+              ? "border-slate-200 bg-white text-black hover:border-purple-300 hover:bg-slate-100 shadow-xs"
+              : "border-purple-900/40 bg-[#18103c] text-white hover:border-purple-500/40 hover:bg-purple-600/20",
+          )}
         >
-          <MoreHorizontal className="h-4 w-4" />
+          <MoreHorizontal className={clsx("h-4 w-4", isLight ? "text-black" : "text-white")} />
         </button>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent
         align="end"
         sideOffset={6}
-        className="w-48 p-1.5 rounded-xl border border-purple-900/40 bg-[#120a2a] text-purple-200 shadow-2xl shadow-purple-950/50"
+        className={clsx(
+          "w-48 p-1.5 rounded-xl border shadow-2xl",
+          isLight
+            ? "border-slate-200 bg-white text-slate-800 shadow-slate-200/50"
+            : "border-purple-900/40 bg-[#120a2a] text-purple-200 shadow-purple-950/50",
+        )}
       >
         {onPreview && (
           <DropdownMenuItem
             onClick={() => onPreview(qr)}
-            className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-purple-200 cursor-pointer focus:bg-purple-600/20 focus:text-white"
+            className={clsx(
+              "flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer",
+              isLight
+                ? "text-slate-800 focus:bg-slate-100 focus:text-slate-900"
+                : "text-purple-200 focus:bg-purple-600/20 focus:text-white",
+            )}
           >
-            <QrIcon className="h-3.5 w-3.5 text-purple-400" />
+            <QrIcon className={clsx("h-3.5 w-3.5", isLight ? "text-black" : "text-white")} />
             <span>Preview QR</span>
           </DropdownMenuItem>
         )}
 
         <DropdownMenuItem
           onClick={() => onEdit(qr)}
-          className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-purple-200 cursor-pointer focus:bg-purple-600/20 focus:text-white"
+          className={clsx(
+            "flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer",
+            isLight
+              ? "text-slate-800 focus:bg-slate-100 focus:text-slate-900"
+              : "text-purple-200 focus:bg-purple-600/20 focus:text-white",
+          )}
         >
-          <Pencil className="h-3.5 w-3.5 text-purple-300/70" />
+          <Pencil className={clsx("h-3.5 w-3.5", isLight ? "text-black" : "text-white")} />
           <span>Edit Details</span>
         </DropdownMenuItem>
 
         <DropdownMenuItem
           onClick={copyLink}
-          className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-purple-200 cursor-pointer focus:bg-purple-600/20 focus:text-white"
+          className={clsx(
+            "flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer",
+            isLight
+              ? "text-slate-800 focus:bg-slate-100 focus:text-slate-900"
+              : "text-purple-200 focus:bg-purple-600/20 focus:text-white",
+          )}
         >
-          <Copy className="h-3.5 w-3.5 text-purple-300/70" />
+          <Copy className={clsx("h-3.5 w-3.5", isLight ? "text-black" : "text-white")} />
           <span>Copy Redirect Link</span>
         </DropdownMenuItem>
 
         <DropdownMenuItem
           onClick={() => onAnalytics(qr.id)}
-          className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-purple-200 cursor-pointer focus:bg-purple-600/20 focus:text-white"
+          className={clsx(
+            "flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer",
+            isLight
+              ? "text-slate-800 focus:bg-slate-100 focus:text-slate-900"
+              : "text-purple-200 focus:bg-purple-600/20 focus:text-white",
+          )}
         >
-          <BarChart className="h-3.5 w-3.5 text-indigo-400" />
+          <BarChart className={clsx("h-3.5 w-3.5", isLight ? "text-black" : "text-white")} />
           <span>View Analytics</span>
         </DropdownMenuItem>
 
         <DropdownMenuItem
           onClick={handleDownload}
-          className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-purple-200 cursor-pointer focus:bg-purple-600/20 focus:text-white"
+          className={clsx(
+            "flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer",
+            isLight
+              ? "text-slate-800 focus:bg-slate-100 focus:text-slate-900"
+              : "text-purple-200 focus:bg-purple-600/20 focus:text-white",
+          )}
         >
-          <Download className="h-3.5 w-3.5 text-purple-300/70" />
+          <Download className={clsx("h-3.5 w-3.5", isLight ? "text-black" : "text-white")} />
           <span>Download PNG</span>
         </DropdownMenuItem>
 
-        <DropdownMenuSeparator className="my-1 h-px bg-purple-900/35" />
+        <DropdownMenuSeparator className={clsx("my-1 h-px", isLight ? "bg-slate-200" : "bg-purple-900/35")} />
 
         <DropdownMenuItem
           onClick={() => onDelete(qr.id)}
-          className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-rose-400 cursor-pointer focus:bg-rose-500/15 focus:text-rose-300"
+          className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-rose-500 cursor-pointer focus:bg-rose-500/15 focus:text-rose-600"
         >
-          <Trash2 className="h-3.5 w-3.5 text-rose-400" />
+          <Trash2 className="h-3.5 w-3.5 text-rose-500" />
           <span>Delete QR Code</span>
         </DropdownMenuItem>
       </DropdownMenuContent>

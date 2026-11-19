@@ -34,6 +34,7 @@ import { useRouter } from "next/navigation";
 import { BreadcrumbItem, useUIStore } from "@/stores/ui.store";
 import { useUserById } from "@/hooks/use-users";
 import { Breadcrumbs } from "../bread-crumbs";
+import { useMounted } from "@/hooks/use-mounted";
 import { TFolderDTO } from "@/types/folder";
 import clsx from "clsx";
 import {
@@ -47,7 +48,9 @@ import {
 import { Button } from "@/components/ui/button";
 
 export function FoldersPage({ userId }: { userId?: string }) {
-  const { setBreadcrumbs } = useUIStore();
+  const { setBreadcrumbs, theme } = useUIStore();
+  const mounted = useMounted();
+  const isLight = mounted && theme === "light";
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch] = useDebounce(searchQuery, 400);
@@ -148,9 +151,16 @@ export function FoldersPage({ userId }: { userId?: string }) {
   };
 
   return (
-    <div className="-m-6 min-h-[calc(100%+3rem)] bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] p-6 text-slate-100 selection:bg-purple-500/30 selection:text-purple-200">
+    <div
+      className={clsx(
+        "-m-6 min-h-[calc(100%+3rem)] p-6 transition-colors duration-200",
+        isLight
+          ? "bg-[#f5f6fc] text-slate-900 selection:bg-purple-500/20"
+          : "bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] text-slate-100 selection:bg-purple-500/30 selection:text-purple-200",
+      )}
+    >
       <div className="w-full space-y-6 pb-16">
-        <Breadcrumbs variant="dark" />
+        <Breadcrumbs variant={isLight ? "light" : "dark"} />
 
         {/* ================= HERO HEADER ================= */}
         <section className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-6">

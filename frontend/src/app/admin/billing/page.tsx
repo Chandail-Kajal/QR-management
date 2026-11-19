@@ -25,6 +25,7 @@ import {
 import { api } from "@/lib/api";
 import { BreadcrumbItem, useUIStore } from "@/stores/ui.store";
 import { Breadcrumbs } from "@/components/bread-crumbs";
+import { useMounted } from "@/hooks/use-mounted";
 import clsx from "clsx";
 
 // ==========================================
@@ -381,7 +382,9 @@ function AssignPlanModal({ user, plans, onClose, onSuccess }: AssignPlanModalPro
 // --- MAIN COMPONENT ---
 // ==========================================
 export default function AdminBillingPage() {
-  const { setBreadcrumbs } = useUIStore();
+  const { setBreadcrumbs, theme } = useUIStore();
+  const mounted = useMounted();
+  const isLight = mounted && theme === "light";
 
   useEffect(() => {
     const crumbs: BreadcrumbItem[] = [
@@ -500,10 +503,31 @@ export default function AdminBillingPage() {
   // --- RENDER LOADING STATE ---
   if (isLoading) {
     return (
-      <div className="-m-6 min-h-[calc(100%+3rem)] bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] p-6 text-slate-100 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-8 shadow-xl">
-          <Loader2 className="w-8 h-8 text-purple-400 animate-spin" />
-          <p className="text-sm font-medium text-purple-200/70">Fetching billing analytics...</p>
+      <div
+        className={clsx(
+          "-m-6 min-h-[calc(100%+3rem)] p-6 flex items-center justify-center transition-colors duration-200",
+          isLight
+            ? "bg-[#f5f6fc] text-slate-900"
+            : "bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] text-slate-100",
+        )}
+      >
+        <div
+          className={clsx(
+            "flex flex-col items-center gap-3 rounded-2xl border p-8 shadow-xl backdrop-blur-md",
+            isLight
+              ? "border-slate-200 bg-white"
+              : "border-purple-500/20 bg-[#17103a]/75",
+          )}
+        >
+          <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
+          <p
+            className={clsx(
+              "text-sm font-medium",
+              isLight ? "text-slate-500" : "text-purple-200/70",
+            )}
+          >
+            Fetching billing analytics...
+          </p>
         </div>
       </div>
     );
@@ -512,18 +536,46 @@ export default function AdminBillingPage() {
   // --- RENDER ERROR STATE ---
   if (isError) {
     return (
-      <div className="-m-6 min-h-[calc(100%+3rem)] bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] p-6 text-slate-100 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4 rounded-2xl border border-rose-500/30 bg-[#17103a]/80 backdrop-blur-md p-8 max-w-md text-center shadow-xl">
-          <div className="p-3 bg-rose-500/20 text-rose-400 rounded-2xl border border-rose-500/30">
+      <div
+        className={clsx(
+          "-m-6 min-h-[calc(100%+3rem)] p-6 flex items-center justify-center transition-colors duration-200",
+          isLight
+            ? "bg-[#f5f6fc] text-slate-900"
+            : "bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] text-slate-100",
+        )}
+      >
+        <div
+          className={clsx(
+            "flex flex-col items-center gap-4 rounded-2xl border p-8 max-w-md text-center shadow-xl backdrop-blur-md",
+            isLight
+              ? "border-rose-200 bg-white"
+              : "border-rose-500/30 bg-[#17103a]/80",
+          )}
+        >
+          <div className="p-3 bg-rose-500/20 text-rose-500 rounded-2xl border border-rose-500/30">
             <AlertCircle className="w-7 h-7" />
           </div>
           <div>
-            <h3 className="font-bold text-lg text-white">Failed to load billing data</h3>
-            <p className="text-xs text-purple-200/60 mt-1">{error?.message || "An unexpected error occurred."}</p>
+            <h3
+              className={clsx(
+                "font-bold text-lg",
+                isLight ? "text-slate-900" : "text-white",
+              )}
+            >
+              Failed to load billing data
+            </h3>
+            <p
+              className={clsx(
+                "text-xs mt-1",
+                isLight ? "text-slate-500" : "text-purple-200/60",
+              )}
+            >
+              {error?.message || "An unexpected error occurred."}
+            </p>
           </div>
           <button
             onClick={() => refetch()}
-            className="px-5 py-2.5 bg-linear-to-r from-purple-600 to-indigo-600 hover:opacity-95 text-white font-bold text-xs rounded-xl shadow-lg shadow-purple-950/50 cursor-pointer"
+            className="px-5 py-2.5 bg-linear-to-r from-purple-600 to-indigo-600 hover:opacity-95 text-white font-bold text-xs rounded-xl shadow-lg shadow-purple-600/25 cursor-pointer"
           >
             Retry Fetching
           </button>
@@ -533,15 +585,34 @@ export default function AdminBillingPage() {
   }
 
   return (
-    <div className="-m-6 min-h-[calc(100%+3rem)] bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] p-6 text-slate-100 selection:bg-purple-500/30 selection:text-purple-200">
+    <div
+      className={clsx(
+        "-m-6 min-h-[calc(100%+3rem)] p-6 transition-colors duration-200",
+        isLight
+          ? "bg-[#f5f6fc] text-slate-900 selection:bg-purple-500/20"
+          : "bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] text-slate-100 selection:bg-purple-500/30 selection:text-purple-200",
+      )}
+    >
       {/* SUCCESS TOAST NOTIFICATION */}
       {toastMessage && (
-        <div className="fixed top-5 right-5 z-50 bg-[#17103a] text-white px-5 py-3 rounded-2xl shadow-2xl border border-purple-500/40 flex items-center gap-3 animate-in slide-in-from-top-4 duration-300">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+        <div
+          className={clsx(
+            "fixed top-5 right-5 z-50 px-5 py-3 rounded-2xl shadow-2xl border flex items-center gap-3 animate-in slide-in-from-top-4 duration-300",
+            isLight
+              ? "bg-white text-slate-900 border-slate-200 shadow-slate-200/50"
+              : "bg-[#17103a] text-white border-purple-500/40",
+          )}
+        >
+          <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
           <span className="text-xs font-medium">{toastMessage}</span>
           <button
             onClick={() => setToastMessage(null)}
-            className="ml-2 text-purple-300 hover:text-white cursor-pointer"
+            className={clsx(
+              "ml-2 cursor-pointer transition",
+              isLight
+                ? "text-slate-400 hover:text-slate-600"
+                : "text-purple-300 hover:text-white",
+            )}
           >
             <X className="w-4 h-4" />
           </button>
@@ -559,7 +630,7 @@ export default function AdminBillingPage() {
       )}
 
       <div className="w-full space-y-6 pb-16">
-        <Breadcrumbs variant="dark" />
+        <Breadcrumbs variant={isLight ? "light" : "dark"} />
 
         {/* HEADER SECTION */}
         <section className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-6">

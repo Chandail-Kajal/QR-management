@@ -33,6 +33,7 @@ import { useRouter } from "next/navigation";
 import { ChangePasswordDialog } from "./components/change-password";
 import { BreadcrumbItem, useUIStore } from "@/stores/ui.store";
 import { Breadcrumbs } from "@/components/bread-crumbs";
+import { useMounted } from "@/hooks/use-mounted";
 import clsx from "clsx";
 import {
   Dialog,
@@ -45,7 +46,9 @@ import {
 import { Button } from "@/components/ui/button";
 
 export default function UserManagement() {
-  const { setBreadcrumbs } = useUIStore();
+  const { setBreadcrumbs, theme } = useUIStore();
+  const mounted = useMounted();
+  const isLight = mounted && theme === "light";
   const router = useRouter();
 
   const [open, setOpen] = useState<boolean>(false);
@@ -118,9 +121,16 @@ export default function UserManagement() {
   );
 
   return (
-    <div className="-m-6 min-h-[calc(100%+3rem)] bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] p-6 text-slate-100 selection:bg-purple-500/30 selection:text-purple-200">
+    <div
+      className={clsx(
+        "-m-6 min-h-[calc(100%+3rem)] p-6 transition-colors duration-200",
+        isLight
+          ? "bg-[#f5f6fc] text-slate-900 selection:bg-purple-500/20"
+          : "bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] text-slate-100 selection:bg-purple-500/30 selection:text-purple-200",
+      )}
+    >
       <div className="w-full space-y-6 pb-16">
-        <Breadcrumbs variant="dark" />
+        <Breadcrumbs variant={isLight ? "light" : "dark"} />
 
         {/* ================= HERO HEADER ================= */}
         <section className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-6">
@@ -130,7 +140,7 @@ export default function UserManagement() {
           <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-purple-500/15 px-3 py-1 text-xs font-medium text-purple-300">
-                <Users className="h-3.5 w-3.5 text-fuchsia-400" />
+                <Users className={clsx("h-3.5 w-3.5", isLight ? "text-black" : "text-white")} />
                 <span>Administration</span>
               </div>
 
@@ -228,21 +238,29 @@ export default function UserManagement() {
         {/* ================= CONTROLS & SEARCH BAR ================= */}
         <section className="flex flex-col gap-3 rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-purple-400/60" />
+            <Search className={clsx("absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4", isLight ? "text-black" : "text-white")} />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search users by name or email..."
-              className="h-10 w-full rounded-xl border border-purple-500/25 bg-[#120a2a] pl-10 pr-9 text-xs text-white placeholder:text-purple-300/40 transition focus:border-purple-400 focus:outline-none focus:ring-1 focus:ring-purple-400"
+              className={clsx(
+                "h-10 w-full rounded-xl border pl-10 pr-9 text-xs transition focus:outline-none focus:ring-1 focus:ring-purple-400",
+                isLight
+                  ? "border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:border-purple-400"
+                  : "border-purple-500/25 bg-[#120a2a] text-white placeholder:text-purple-300/40 focus:border-purple-400",
+              )}
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-purple-300/60 hover:text-purple-200"
+                className={clsx(
+                  "absolute right-3 top-1/2 -translate-y-1/2 transition cursor-pointer",
+                  isLight ? "text-slate-400 hover:text-black" : "text-purple-300/60 hover:text-purple-200",
+                )}
               >
-                <X className="h-4 w-4" />
+                <X className={clsx("h-4 w-4", isLight ? "text-black" : "text-white")} />
               </button>
             )}
           </div>
@@ -285,8 +303,8 @@ export default function UserManagement() {
           </div>
         ) : rawUsers.length === 0 ? (
           <div className="flex min-h-[320px] flex-col items-center justify-center gap-4 rounded-2xl border border-purple-500/20 bg-[#17103a]/50 p-12 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-purple-500/30 bg-purple-500/15 text-purple-300 shadow-lg shadow-purple-950/40">
-              <User className="h-7 w-7 text-fuchsia-400" />
+            <div className={clsx("flex h-14 w-14 items-center justify-center rounded-2xl border shadow-lg", isLight ? "border-slate-200 bg-slate-100 text-black" : "border-purple-500/30 bg-purple-500/15 text-white shadow-purple-950/40")}>
+              <User className={clsx("h-7 w-7", isLight ? "text-black" : "text-white")} />
             </div>
             <div className="max-w-md space-y-1">
               <h3 className="text-base font-bold text-white">
@@ -349,7 +367,7 @@ export default function UserManagement() {
 
                         <td className="px-4 py-3.5 text-purple-200/80">
                           <div className="inline-flex items-center gap-1.5">
-                            <Mail className="h-3.5 w-3.5 text-purple-400/60" />
+                            <Mail className={clsx("h-3.5 w-3.5", isLight ? "text-black" : "text-white")} />
                             <span>{user.email}</span>
                           </div>
                         </td>
@@ -375,7 +393,7 @@ export default function UserManagement() {
 
                         <td className="px-4 py-3.5 text-purple-200/70">
                           <div className="inline-flex items-center gap-1.5">
-                            <Calendar className="h-3 w-3 text-purple-400/60" />
+                            <Calendar className={clsx("h-3 w-3", isLight ? "text-black" : "text-white")} />
                             <span>
                               {new Date(user.createdAt).toLocaleDateString(undefined, {
                                 year: "numeric",
@@ -393,9 +411,14 @@ export default function UserManagement() {
                               type="button"
                               onClick={() => router.push(`/admin/users/${user.id}/folders`)}
                               title="View User's Folders"
-                              className="flex h-8 items-center gap-1.5 rounded-lg border border-purple-500/25 bg-[#120a2a] px-2.5 text-xs font-semibold text-purple-300 transition hover:border-purple-400/40 hover:bg-purple-600/30 hover:text-white cursor-pointer"
+                              className={clsx(
+                                "flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition cursor-pointer",
+                                isLight
+                                  ? "border-slate-200 bg-white text-black hover:border-purple-300 hover:bg-slate-100 shadow-xs"
+                                  : "border-purple-500/25 bg-[#120a2a] text-purple-300 hover:border-purple-400/40 hover:bg-purple-600/30 hover:text-white",
+                              )}
                             >
-                              <FolderOpen size={13} className="text-purple-400" />
+                              <FolderOpen size={13} className={clsx(isLight ? "text-black" : "text-white")} />
                               <span className="hidden sm:inline">Folders</span>
                             </button>
 
@@ -407,9 +430,14 @@ export default function UserManagement() {
                                 setPasswordChangeModalOpen(true);
                               }}
                               title="Reset Password"
-                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-amber-500/25 bg-[#120a2a] text-amber-300 transition hover:border-amber-400/50 hover:bg-amber-500/20 hover:text-amber-200 cursor-pointer"
+                              className={clsx(
+                                "flex h-8 w-8 items-center justify-center rounded-lg border transition cursor-pointer",
+                                isLight
+                                  ? "border-slate-200 bg-white text-black hover:border-amber-400 hover:bg-amber-50 shadow-xs"
+                                  : "border-amber-500/25 bg-[#120a2a] text-amber-300 hover:border-amber-400/50 hover:bg-amber-500/20 hover:text-amber-200",
+                              )}
                             >
-                              <KeyRound size={13} />
+                              <KeyRound size={13} className={clsx(isLight ? "text-black" : "text-white")} />
                             </button>
 
                             {/* Edit User */}
@@ -420,9 +448,14 @@ export default function UserManagement() {
                                 setOpen(true);
                               }}
                               title="Edit User"
-                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-purple-500/25 bg-[#120a2a] text-purple-300 transition hover:border-purple-400/50 hover:bg-purple-600/20 hover:text-white cursor-pointer"
+                              className={clsx(
+                                "flex h-8 w-8 items-center justify-center rounded-lg border transition cursor-pointer",
+                                isLight
+                                  ? "border-slate-200 bg-white text-black hover:border-purple-300 hover:bg-slate-100 shadow-xs"
+                                  : "border-purple-500/25 bg-[#120a2a] text-purple-300 hover:border-purple-400/50 hover:bg-purple-600/20 hover:text-white",
+                              )}
                             >
-                              <Pencil size={13} />
+                              <Pencil size={13} className={clsx(isLight ? "text-black" : "text-white")} />
                             </button>
 
                             {/* Delete User */}
@@ -456,17 +489,27 @@ export default function UserManagement() {
                     type="button"
                     disabled={page <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="flex h-7 items-center gap-1 rounded-lg border border-purple-500/20 bg-[#120a2a] px-2.5 text-xs text-purple-200 transition hover:border-purple-400/40 hover:bg-purple-900/40 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    className={clsx(
+                      "flex h-7 items-center gap-1 rounded-lg border px-2.5 text-xs transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer",
+                      isLight
+                        ? "border-slate-200 bg-white text-black hover:border-purple-300 hover:bg-slate-100"
+                        : "border-purple-500/20 bg-[#120a2a] text-purple-200 hover:border-purple-400/40 hover:bg-purple-900/40",
+                    )}
                   >
-                    <ChevronLeft size={13} /> Prev
+                    <ChevronLeft size={13} className={clsx(isLight ? "text-black" : "text-white")} /> Prev
                   </button>
                   <button
                     type="button"
                     disabled={page >= paginationInfo.totalPages}
                     onClick={() => setPage((p) => p + 1)}
-                    className="flex h-7 items-center gap-1 rounded-lg border border-purple-500/20 bg-[#120a2a] px-2.5 text-xs text-purple-200 transition hover:border-purple-400/40 hover:bg-purple-900/40 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    className={clsx(
+                      "flex h-7 items-center gap-1 rounded-lg border px-2.5 text-xs transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer",
+                      isLight
+                        ? "border-slate-200 bg-white text-black hover:border-purple-300 hover:bg-slate-100"
+                        : "border-purple-500/20 bg-[#120a2a] text-purple-200 hover:border-purple-400/40 hover:bg-purple-900/40",
+                    )}
                   >
-                    Next <ChevronRight size={13} />
+                    Next <ChevronRight size={13} className={clsx(isLight ? "text-black" : "text-white")} />
                   </button>
                 </div>
               </div>

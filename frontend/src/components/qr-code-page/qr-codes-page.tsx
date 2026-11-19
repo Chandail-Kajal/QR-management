@@ -41,6 +41,7 @@ import { Breadcrumbs } from "../bread-crumbs";
 import { useFolderOptions } from "@/hooks/use-folders";
 import { useAuthStore } from "@/stores/auth.store";
 import { useUserById } from "@/hooks/use-users";
+import { useMounted } from "@/hooks/use-mounted";
 import clsx from "clsx";
 import { Switch } from "../ui/switch";
 
@@ -124,7 +125,9 @@ export function QRsPage({
   folderName?: string;
   userId?: string;
 }) {
-  const { setBreadcrumbs } = useUIStore();
+  const { setBreadcrumbs, theme } = useUIStore();
+  const mounted = useMounted();
+  const isLight = mounted && theme === "light";
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [search, setSearch] = useState("");
@@ -340,9 +343,16 @@ export function QRsPage({
   const canCreateHere = Boolean(folderName && folder);
 
   return (
-    <div className="-m-6 min-h-[calc(100%+3rem)] bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] p-6 text-slate-100 selection:bg-purple-500/30 selection:text-purple-200">
+    <div
+      className={clsx(
+        "-m-6 min-h-[calc(100%+3rem)] p-6 transition-colors duration-200",
+        isLight
+          ? "bg-[#f5f6fc] text-slate-900 selection:bg-purple-500/20"
+          : "bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] text-slate-100 selection:bg-purple-500/30 selection:text-purple-200",
+      )}
+    >
       <div className="w-full space-y-6 pb-16">
-        <Breadcrumbs variant="dark" />
+        <Breadcrumbs variant={isLight ? "light" : "dark"} />
 
         {/* ================= HERO HEADER (Rich Dark-Purple Theme) ================= */}
         <section className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-6">
@@ -354,12 +364,12 @@ export function QRsPage({
               <div className="inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-purple-500/15 px-3 py-1 text-xs font-medium text-purple-300">
                 {folderName ? (
                   <>
-                    <FolderOpen className="h-3.5 w-3.5 text-fuchsia-400" />
+                    <FolderOpen className={clsx("h-3.5 w-3.5", isLight ? "text-black" : "text-white")} />
                     <span>Folder Collection</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles className="h-3.5 w-3.5 text-fuchsia-400" />
+                    <Sparkles className={clsx("h-3.5 w-3.5", isLight ? "text-black" : "text-white")} />
                     <span>QR Library</span>
                   </>
                 )}
@@ -492,7 +502,7 @@ export function QRsPage({
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             {/* Search */}
             <div className="relative flex-1 max-w-md">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-purple-400/50" />
+              <Search className={clsx("pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2", isLight ? "text-black" : "text-white")} />
               <input
                 type="text"
                 value={search}
@@ -511,9 +521,9 @@ export function QRsPage({
                     setPage(1);
                   }}
                   aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-purple-300/60 hover:text-white cursor-pointer"
+                  className={clsx("absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 transition cursor-pointer", isLight ? "text-black hover:opacity-80" : "text-purple-300/60 hover:text-white")}
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className={clsx("h-3.5 w-3.5", isLight ? "text-black" : "text-white")} />
                 </button>
               )}
             </div>
@@ -541,8 +551,8 @@ export function QRsPage({
 
               {/* Sort Pills */}
               <div className="inline-flex items-center rounded-xl border border-purple-900/40 bg-[#120a2a] p-1">
-                <span className="hidden sm:inline-flex items-center gap-1 px-2 text-[11px] font-medium text-purple-300/60">
-                  <ArrowUpDown className="h-3 w-3" /> Sort:
+                <span className={clsx("hidden sm:inline-flex items-center gap-1 px-2 text-[11px] font-medium", isLight ? "text-slate-600" : "text-purple-300/60")}>
+                  <ArrowUpDown className={clsx("h-3 w-3", isLight ? "text-black" : "text-white")} /> Sort:
                 </span>
                 {(
                   [
@@ -580,7 +590,7 @@ export function QRsPage({
                       : "text-purple-200/60 hover:text-white",
                   )}
                 >
-                  <List className="h-3.5 w-3.5" />
+                  <List className={clsx("h-3.5 w-3.5", viewMode === "table" ? "text-white" : isLight ? "text-black" : "text-white")} />
                   Table
                 </button>
                 <button
@@ -594,7 +604,7 @@ export function QRsPage({
                       : "text-purple-200/60 hover:text-white",
                   )}
                 >
-                  <LayoutGrid className="h-3.5 w-3.5" />
+                  <LayoutGrid className={clsx("h-3.5 w-3.5", viewMode === "grid" ? "text-white" : isLight ? "text-black" : "text-white")} />
                   Grid
                 </button>
               </div>
@@ -675,8 +685,8 @@ export function QRsPage({
           </div>
         ) : visibleItems.length === 0 ? (
           <div className="rounded-2xl border border-purple-500/20 bg-[#17103a]/60 p-14 text-center flex flex-col items-center justify-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl mb-4 bg-linear-to-br from-purple-600/20 to-indigo-600/20 border border-purple-500/30 text-purple-400">
-              <QrCode className="h-7 w-7" strokeWidth={1.6} />
+            <div className={clsx("flex h-14 w-14 items-center justify-center rounded-2xl mb-4 border", isLight ? "border-slate-200 bg-slate-100 text-black" : "bg-linear-to-br from-purple-600/20 to-indigo-600/20 border-purple-500/30 text-white")}>
+              <QrCode className={clsx("h-7 w-7", isLight ? "text-black" : "text-white")} strokeWidth={1.6} />
             </div>
             <h3 className="text-base font-bold text-white mb-1.5">
               No QR codes match your current view
@@ -733,7 +743,7 @@ export function QRsPage({
                         )}
                       >
                         QR Code
-                        <ArrowUpDown className="h-3 w-3" />
+                        <ArrowUpDown className={clsx("h-3 w-3", isLight ? "text-black" : "text-white")} />
                       </button>
                     </th>
                     <th className="py-3.5 px-4">Status</th>
@@ -747,7 +757,7 @@ export function QRsPage({
                         )}
                       >
                         Scans
-                        <ArrowUpDown className="h-3 w-3" />
+                        <ArrowUpDown className={clsx("h-3 w-3", isLight ? "text-black" : "text-white")} />
                       </button>
                     </th>
                     <th className="py-3.5 px-4">
@@ -760,7 +770,7 @@ export function QRsPage({
                         )}
                       >
                         Created
-                        <ArrowUpDown className="h-3 w-3" />
+                        <ArrowUpDown className={clsx("h-3 w-3", isLight ? "text-black" : "text-white")} />
                       </button>
                     </th>
                     <th className="py-3.5 pl-4 pr-5 text-right">Actions</th>
@@ -791,10 +801,12 @@ export function QRsPage({
                               title="Click to preview QR code"
                               className={clsx(
                                 "mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl border shrink-0 transition-transform duration-200 hover:scale-105 cursor-pointer",
-                                getTypeStyle(qr.type),
+                                isLight
+                                  ? "bg-slate-100 border-slate-200 text-black"
+                                  : getTypeStyle(qr.type),
                               )}
                             >
-                              <Icon className="h-5 w-5" />
+                              <Icon className={clsx("h-5 w-5", isLight ? "text-black" : "text-white")} />
                             </button>
 
                             <div className="min-w-0 flex-1">
@@ -824,13 +836,18 @@ export function QRsPage({
                                 type="button"
                                 onClick={() => handleCopyShortUrl(qr)}
                                 title="Click to copy short redirect URL"
-                                className="mt-1.5 inline-flex items-center gap-1.5 rounded-md border border-purple-900/40 bg-[#120a2a] px-2 py-0.5 text-[11px] font-mono text-purple-300/70 transition hover:border-purple-500/40 hover:bg-[#1e1346] hover:text-purple-200 cursor-pointer"
+                                className={clsx(
+                                  "mt-1.5 inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-mono transition cursor-pointer",
+                                  isLight
+                                    ? "border-slate-200 bg-slate-50 text-slate-700 hover:border-purple-300 hover:bg-slate-100"
+                                    : "border-purple-900/40 bg-[#120a2a] text-purple-300/70 hover:border-purple-500/40 hover:bg-[#1e1346] hover:text-purple-200",
+                                )}
                               >
                                 <span>/r/{qr.token}</span>
                                 {isCopied ? (
                                   <Check className="h-3 w-3 text-emerald-400" />
                                 ) : (
-                                  <Copy className="h-3 w-3 opacity-70" />
+                                  <Copy className={clsx("h-3 w-3", isLight ? "text-black" : "text-white")} />
                                 )}
                               </button>
                             </div>
@@ -926,21 +943,31 @@ export function QRsPage({
                               type="button"
                               onClick={() => setPreviewQr(qr)}
                               title="Preview & Download QR"
-                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-purple-900/40 bg-[#18103c] text-purple-300 transition hover:border-purple-500/45 hover:bg-purple-600/20 hover:text-white cursor-pointer"
+                              className={clsx(
+                                "flex h-8 w-8 items-center justify-center rounded-lg border transition cursor-pointer",
+                                isLight
+                                  ? "border-slate-200 bg-white text-black hover:border-purple-300 hover:bg-slate-100 shadow-xs"
+                                  : "border-purple-900/40 bg-[#18103c] text-white hover:border-purple-500/45 hover:bg-purple-600/20",
+                              )}
                             >
-                              <Eye className="h-4 w-4" />
+                              <Eye className={clsx("h-4 w-4", isLight ? "text-black" : "text-white")} />
                             </button>
 
                             <button
                               type="button"
                               onClick={() => handleCopyShortUrl(qr)}
                               title="Copy redirect URL"
-                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-purple-900/40 bg-[#18103c] text-purple-300 transition hover:border-purple-500/45 hover:bg-purple-600/20 hover:text-white cursor-pointer"
+                              className={clsx(
+                                "flex h-8 w-8 items-center justify-center rounded-lg border transition cursor-pointer",
+                                isLight
+                                  ? "border-slate-200 bg-white text-black hover:border-purple-300 hover:bg-slate-100 shadow-xs"
+                                  : "border-purple-900/40 bg-[#18103c] text-white hover:border-purple-500/45 hover:bg-purple-600/20",
+                              )}
                             >
                               {isCopied ? (
                                 <Check className="h-4 w-4 text-emerald-400" />
                               ) : (
-                                <Copy className="h-4 w-4" />
+                                <Copy className={clsx("h-4 w-4", isLight ? "text-black" : "text-white")} />
                               )}
                             </button>
 
@@ -948,9 +975,14 @@ export function QRsPage({
                               type="button"
                               onClick={() => goToAnalytics(qr.id)}
                               title="View analytics"
-                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-purple-900/40 bg-[#18103c] text-purple-300 transition hover:border-indigo-500/45 hover:bg-indigo-600/20 hover:text-white cursor-pointer"
+                              className={clsx(
+                                "flex h-8 w-8 items-center justify-center rounded-lg border transition cursor-pointer",
+                                isLight
+                                  ? "border-slate-200 bg-white text-black hover:border-indigo-300 hover:bg-slate-100 shadow-xs"
+                                  : "border-purple-900/40 bg-[#18103c] text-white hover:border-indigo-500/45 hover:bg-indigo-600/20",
+                              )}
                             >
-                              <BarChart2 className="h-4 w-4" />
+                              <BarChart2 className={clsx("h-4 w-4", isLight ? "text-black" : "text-white")} />
                             </button>
 
                             <QRActionsDropdown
@@ -1008,15 +1040,27 @@ export function QRsPage({
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-purple-900/40 bg-[#160d36] text-purple-200 transition hover:border-purple-500/40 hover:text-white disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                  className={clsx(
+                    "flex h-8 w-8 items-center justify-center rounded-lg border transition disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed",
+                    isLight
+                      ? "border-slate-200 bg-white text-black hover:border-purple-300 hover:bg-slate-100"
+                      : "border-purple-900/40 bg-[#160d36] text-white hover:border-purple-500/40",
+                  )}
                   aria-label="Previous page"
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft className={clsx("h-4 w-4", isLight ? "text-black" : "text-white")} />
                 </button>
 
-                <span className="rounded-lg border border-purple-900/40 bg-[#160d36] px-3 py-1.5 text-xs font-medium text-purple-200 tabular-nums">
+                <span
+                  className={clsx(
+                    "rounded-lg border px-3 py-1.5 text-xs font-medium tabular-nums",
+                    isLight
+                      ? "border-slate-200 bg-white text-slate-700"
+                      : "border-purple-900/40 bg-[#160d36] text-purple-200",
+                  )}
+                >
                   Page{" "}
-                  <strong className="text-purple-300 font-bold">{page}</strong>{" "}
+                  <strong className={isLight ? "text-slate-900 font-bold" : "text-purple-300 font-bold"}>{page}</strong>{" "}
                   of {paginationInfo.totalPages}
                 </span>
 
@@ -1026,10 +1070,15 @@ export function QRsPage({
                   onClick={() =>
                     setPage((p) => Math.min(paginationInfo.totalPages, p + 1))
                   }
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-purple-900/40 bg-[#160d36] text-purple-200 transition hover:border-purple-500/40 hover:text-white disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                  className={clsx(
+                    "flex h-8 w-8 items-center justify-center rounded-lg border transition disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed",
+                    isLight
+                      ? "border-slate-200 bg-white text-black hover:border-purple-300 hover:bg-slate-100"
+                      : "border-purple-900/40 bg-[#160d36] text-white hover:border-purple-500/40",
+                  )}
                   aria-label="Next page"
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight className={clsx("h-4 w-4", isLight ? "text-black" : "text-white")} />
                 </button>
               </div>
             </div>
@@ -1057,10 +1106,12 @@ export function QRsPage({
                             onClick={() => setPreviewQr(qr)}
                             className={clsx(
                               "flex h-11 w-11 items-center justify-center rounded-xl border shrink-0 transition-transform group-hover:scale-105 cursor-pointer",
-                              getTypeStyle(qr.type),
+                              isLight
+                                ? "bg-slate-100 border-slate-200 text-black"
+                                : getTypeStyle(qr.type),
                             )}
                           >
-                            <Icon className="h-5 w-5" />
+                            <Icon className={clsx("h-5 w-5", isLight ? "text-black" : "text-white")} />
                           </button>
                           <div className="min-w-0">
                             <h3 className="text-sm font-bold text-white truncate">
@@ -1089,13 +1140,18 @@ export function QRsPage({
                         <button
                           type="button"
                           onClick={() => handleCopyShortUrl(qr)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-purple-900/40 bg-[#120a2a] px-2.5 py-1 text-[11px] font-mono text-purple-200 transition hover:border-purple-500/40 hover:text-white cursor-pointer"
+                          className={clsx(
+                            "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-mono transition cursor-pointer",
+                            isLight
+                              ? "border-slate-200 bg-slate-50 text-slate-700 hover:border-purple-300 hover:bg-slate-100"
+                              : "border-purple-900/40 bg-[#120a2a] text-purple-200 transition hover:border-purple-500/40 hover:text-white",
+                          )}
                         >
                           <span>/r/{qr.token}</span>
                           {isCopied ? (
                             <Check className="h-3 w-3 text-emerald-400" />
                           ) : (
-                            <Copy className="h-3 w-3 opacity-70" />
+                            <Copy className={clsx("h-3 w-3", isLight ? "text-black" : "text-white")} />
                           )}
                         </button>
 
@@ -1134,15 +1190,20 @@ export function QRsPage({
                           onClick={() => setPreviewQr(qr)}
                           className="inline-flex items-center gap-1 rounded-lg bg-linear-to-r from-purple-600 to-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-95 cursor-pointer"
                         >
-                          <QrCode className="h-3.5 w-3.5" />
+                          <QrCode className="h-3.5 w-3.5 text-white" />
                           Preview
                         </button>
                         <button
                           type="button"
                           onClick={() => goToAnalytics(qr.id)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-purple-900/40 bg-[#120a2a] px-2.5 py-1.5 text-xs font-semibold text-purple-200 transition hover:border-purple-500/40 hover:text-white cursor-pointer"
+                          className={clsx(
+                            "inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer",
+                            isLight
+                              ? "border-slate-200 bg-white text-black hover:border-purple-300 hover:bg-slate-100 shadow-xs"
+                              : "border-purple-900/40 bg-[#120a2a] text-white transition hover:border-purple-500/40 hover:text-white",
+                          )}
                         >
-                          <BarChart2 className="h-3.5 w-3.5 text-purple-400" />
+                          <BarChart2 className={clsx("h-3.5 w-3.5", isLight ? "text-black" : "text-white")} />
                           Stats
                         </button>
                       </div>
@@ -1159,9 +1220,14 @@ export function QRsPage({
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="inline-flex h-9 items-center gap-1 rounded-xl border border-purple-900/40 bg-[#160d36] px-3.5 text-xs font-semibold text-purple-200 hover:border-purple-500/40 hover:text-white disabled:opacity-40 cursor-pointer"
+                  className={clsx(
+                    "inline-flex h-9 items-center gap-1 rounded-xl border px-3.5 text-xs font-semibold disabled:opacity-40 cursor-pointer",
+                    isLight
+                      ? "border-slate-200 bg-white text-black hover:border-purple-300 hover:bg-slate-100"
+                      : "border-purple-900/40 bg-[#160d36] text-white hover:border-purple-500/40",
+                  )}
                 >
-                  <ChevronLeft className="h-4 w-4" /> Prev
+                  <ChevronLeft className={clsx("h-4 w-4", isLight ? "text-black" : "text-white")} /> Prev
                 </button>
                 <span className="rounded-xl border border-purple-900/40 bg-[#160d36] px-4 py-2 text-xs text-purple-200 tabular-nums">
                   Page{" "}
@@ -1174,9 +1240,14 @@ export function QRsPage({
                   onClick={() =>
                     setPage((p) => Math.min(paginationInfo.totalPages, p + 1))
                   }
-                  className="inline-flex h-9 items-center gap-1 rounded-xl border border-purple-900/40 bg-[#160d36] px-3.5 text-xs font-semibold text-purple-200 hover:border-purple-500/40 hover:text-white disabled:opacity-40 cursor-pointer"
+                  className={clsx(
+                    "inline-flex h-9 items-center gap-1 rounded-xl border px-3.5 text-xs font-semibold disabled:opacity-40 cursor-pointer",
+                    isLight
+                      ? "border-slate-200 bg-white text-black hover:border-purple-300 hover:bg-slate-100"
+                      : "border-purple-900/40 bg-[#160d36] text-white hover:border-purple-500/40",
+                  )}
                 >
-                  Next <ChevronRight className="h-4 w-4" />
+                  Next <ChevronRight className={clsx("h-4 w-4", isLight ? "text-black" : "text-white")} />
                 </button>
               </div>
             )}
