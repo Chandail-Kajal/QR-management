@@ -14,7 +14,7 @@ import { useUIStore } from "@/stores/ui.store";
 import { useMounted } from "@/hooks/use-mounted";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { LogIn, Moon, Sun } from "lucide-react";
+import { KeyRound, LogIn, Moon, Sun } from "lucide-react";
 import Link from "next/link";
 import { login } from "@/services/auth.service";
 import clsx from "clsx";
@@ -157,14 +157,26 @@ export default function LoginPage() {
               </Field>
 
               <Field>
-                <FieldLabel
-                  className={clsx(
-                    "text-xs font-semibold",
-                    isLight ? "text-slate-700" : "text-purple-200",
-                  )}
-                >
-                  Password
-                </FieldLabel>
+                <div className="flex items-center justify-between">
+                  <FieldLabel
+                    className={clsx(
+                      "text-xs font-semibold",
+                      isLight ? "text-slate-700" : "text-purple-200",
+                    )}
+                  >
+                    Password
+                  </FieldLabel>
+                  <Link
+                    href="/forgot-password"
+                    className={clsx(
+                      "inline-flex items-center gap-1 text-xs font-semibold transition hover:underline cursor-pointer",
+                      isLight ? "text-purple-600 hover:text-purple-800" : "text-purple-300 hover:text-white",
+                    )}
+                  >
+                    <KeyRound className={clsx("h-3 w-3", isLight ? "text-black" : "text-white")} />
+                    Forgot password?
+                  </Link>
+                </div>
                 <Input
                   type="password"
                   {...register("password")}
@@ -194,12 +206,25 @@ export default function LoginPage() {
                 {loading ? "Signing in..." : "Login"}
               </Button>
 
-              <div className="pt-2 text-center text-xs">
+              <div className="flex flex-col items-center gap-2.5 pt-3 text-center text-xs">
+                <Link
+                  href="/forgot-password"
+                  className={clsx(
+                    "inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg border font-semibold text-xs transition cursor-pointer shadow-2xs",
+                    isLight
+                      ? "border-purple-200 bg-purple-50/70 text-purple-700 hover:bg-purple-100 hover:text-purple-900"
+                      : "border-purple-500/20 bg-purple-950/30 text-purple-200 hover:bg-purple-900/40 hover:text-white",
+                  )}
+                >
+                  <KeyRound className={clsx("h-3.5 w-3.5", isLight ? "text-black" : "text-white")} />
+                  Forgot password?
+                </Link>
+
                 <Link
                   href="/signup"
                   className={clsx(
-                    "font-medium transition hover:underline",
-                    isLight ? "text-purple-600" : "text-purple-300",
+                    "font-medium transition hover:underline pt-0.5",
+                    isLight ? "text-slate-500 hover:text-slate-800" : "text-purple-200/60 hover:text-purple-200",
                   )}
                 >
                   Don&apos;t have an account? Sign up now

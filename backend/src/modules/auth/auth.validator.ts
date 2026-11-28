@@ -21,5 +21,16 @@ export const changePasswordSchema = z.object({
   newPassword: z.coerce.string().min(8, "Password must be 8 chars long"),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().email("Enter a valid email"),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1, "Reset token is required"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+});
+
 export type SignupDto = z.infer<typeof signupSchema>;
 export type ChangePassword = z.infer<typeof changePasswordSchema>;
+export type ForgotPasswordDto = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordDto = z.infer<typeof resetPasswordSchema>;

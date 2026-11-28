@@ -32,3 +32,9 @@ export const signUpSchema = yup.object({
 });
 
 export type SignUpFormValues = yup.InferType<typeof signUpSchema>;
+
+export const forgotPasswordSchema = yup.object({
+  email: yup.string().email("Enter valid email").required("Email is required"),
+});
+
+export type ForgotPasswordFormValues = yup.InferType<typeof forgotPasswordSchema>;

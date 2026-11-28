@@ -25,3 +25,11 @@ export const verifyAccessToken = (token: string): AuthJwtPayload => {
 export const verifyRefreshToken = (token: string): AuthJwtPayload => {
   return jwt.verify(token, REFRESH_TOKEN_SECRET) as AuthJwtPayload;
 };
+
+export const signPasswordResetToken = (payload: { userId: number; email: string; pwdHash: string }) => {
+  return jwt.sign(payload, ACCESS_TOKEN_SECRET + "_RESET", { expiresIn: "30m" });
+};
+
+export const verifyPasswordResetToken = (token: string): { userId: number; email: string; pwdHash: string } => {
+  return jwt.verify(token, ACCESS_TOKEN_SECRET + "_RESET") as { userId: number; email: string; pwdHash: string };
+};
