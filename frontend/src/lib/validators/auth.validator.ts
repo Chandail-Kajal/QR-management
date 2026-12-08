@@ -38,3 +38,16 @@ export const forgotPasswordSchema = yup.object({
 });
 
 export type ForgotPasswordFormValues = yup.InferType<typeof forgotPasswordSchema>;
+
+export const resetPasswordSchema = yup.object({
+  newPassword: yup
+    .string()
+    .min(6, "Password must be at least 6 characters")
+    .required("New password is required"),
+  confirmPassword: yup
+    .string()
+    .required("Please confirm your new password")
+    .oneOf([yup.ref("newPassword")], "Passwords do not match"),
+});
+
+export type ResetPasswordFormValues = yup.InferType<typeof resetPasswordSchema>;

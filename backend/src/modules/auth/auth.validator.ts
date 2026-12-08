@@ -5,7 +5,7 @@ export const loginSchema = z.object({
   password: z.coerce
     .string()
     .trim()
-    .min(8, "Password is required and must be valid"),
+    .min(6, "Password is required and must be valid"),
   remember: z.coerce.boolean().optional().default(true),
 });
 
