@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, ArrowUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { MobileExpandableCard } from "./mobile-expandable-card";
 import {
   Select,
   SelectTrigger,
@@ -63,6 +64,8 @@ export function DataTable<T extends { id: string | number }>({
     key: string;
     order: "asc" | "desc";
   } | null>(null);
+  const [expandedRowKey, setExpandedRowKey] = React.useState<string | number | null>(null);
+  const visibleColumns = columns.filter((col) => !col.hidden);
 
   const handleSort = (column: DataTableColumn<T>) => {
     if (!column.onSort) return;
@@ -84,7 +87,50 @@ export function DataTable<T extends { id: string | number }>({
 
   return (
     <div className="flex flex-col w-full border-border/60 bg-surface shadow-xs rounded-xl border overflow-hidden">
-      <div className="min-h-[75vh] ">
+      {/* Mobile Expandable Cards (< md) */}
+      <div className="space-y-3 p-3 md:hidden">
+        {data.length === 0 ? (
+          emptyState ?? (
+            <div className="p-8 text-center text-text-secondary text-sm">
+              No matches or entries found.
+            </div>
+          )
+        ) : (
+          data.map((record, rowIdx) => {
+            const key = record.id ?? rowIdx;
+            const primaryCol = visibleColumns[0];
+            const primaryVal = primaryCol
+              ? primaryCol.render
+                ? primaryCol.render((record as any)[primaryCol.dataIndex], record, rowIdx)
+                : String((record as any)[primaryCol.dataIndex] ?? "-")
+              : `#${rowIdx + 1}`;
+
+            return (
+              <MobileExpandableCard
+                key={key}
+                expanded={expandedRowKey === key}
+                onToggle={() =>
+                  setExpandedRowKey((prev) => (prev === key ? null : key))
+                }
+                header={<div className="font-medium text-sm">{primaryVal}</div>}
+                rows={visibleColumns.map((col) => {
+                  const val =
+                    col.dataIndex in record
+                      ? (record as any)[col.dataIndex]
+                      : undefined;
+                  return {
+                    label: col.label,
+                    value: col.render ? col.render(val, record, rowIdx) : String(val ?? "-"),
+                  };
+                })}
+              />
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Table (md+) */}
+      <div className="hidden md:block min-h-[45vh] md:min-h-[65vh]">
         <Table className="" >
           <TableHeader>
             <TableRow className="border-b border-border-light bg-purple-700 hover:bg-purple-500">
@@ -188,7 +234,7 @@ export function DataTable<T extends { id: string | number }>({
             ) : (
               <span className="font-semibold text-text">{limit}</span>
             )}
-            <span className="text-text-muted ml-1 w-40">
+            <span className="text-text-muted ml-1 whitespace-nowrap">
               ({(page - 1) * limit + 1}–{Math.min(page * limit, totalItems)} of{" "}
               {totalItems})
             </span>

@@ -10,7 +10,7 @@ import clsx from "clsx";
 export function Topbar() {
   const router = useRouter();
   const { user, subscription, logout } = useAuthStore();
-  const { breadcrumbs, sidebar, setSidebar, theme, toggleTheme } = useUIStore();
+  const { breadcrumbs, sidebar, setSidebar, toggleMobileSidebar, theme, toggleTheme } = useUIStore();
   const mounted = useMounted();
 
   async function handleLogout() {
@@ -37,19 +37,20 @@ export function Topbar() {
   return (
     <header
       className={clsx(
-        "flex h-16 w-full items-center justify-between px-5 backdrop-blur-md transition-colors duration-200",
+        "flex h-16 w-full items-center justify-between gap-2 px-3 sm:px-5 backdrop-blur-md transition-colors duration-200",
         isLight
           ? "border-b border-slate-200 bg-white/95 text-slate-800 shadow-xs"
           : "border-b border-purple-900/35 bg-[#0f0825]/90 text-slate-100",
       )}
     >
-      <div className="flex items-center gap-3.5 min-w-0">
+      <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+        {/* Mobile Drawer Toggle */}
         <button
           type="button"
-          onClick={toggleSidebar}
-          aria-label="Toggle sidebar"
+          onClick={toggleMobileSidebar}
+          aria-label="Open navigation menu"
           className={clsx(
-            "flex h-9 w-9 items-center justify-center rounded-xl border transition cursor-pointer",
+            "flex md:hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition cursor-pointer",
             isLight
               ? "border-slate-200 bg-slate-100 text-slate-700 hover:border-purple-300 hover:bg-purple-50 hover:text-purple-700"
               : "border-purple-900/40 bg-[#160d36]/70 text-purple-200 hover:border-purple-500/40 hover:bg-[#20134d] hover:text-white",
@@ -58,11 +59,26 @@ export function Topbar() {
           <Menu className={clsx("h-4 w-4", isLight ? "text-black" : "text-white")} />
         </button>
 
-        <div className="flex items-center gap-2.5 min-w-0">
+        {/* Desktop Sidebar Collapse Toggle */}
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          aria-label="Toggle sidebar"
+          className={clsx(
+            "hidden md:flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition cursor-pointer",
+            isLight
+              ? "border-slate-200 bg-slate-100 text-slate-700 hover:border-purple-300 hover:bg-purple-50 hover:text-purple-700"
+              : "border-purple-900/40 bg-[#160d36]/70 text-purple-200 hover:border-purple-500/40 hover:bg-[#20134d] hover:text-white",
+          )}
+        >
+          <Menu className={clsx("h-4 w-4", isLight ? "text-black" : "text-white")} />
+        </button>
+
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <span className="h-2 w-2 rounded-full bg-linear-to-r from-purple-400 via-fuchsia-400 to-indigo-400 shrink-0" />
           <span
             className={clsx(
-              "text-base font-bold tracking-tight truncate",
+              "text-sm sm:text-base font-bold tracking-tight truncate",
               isLight ? "text-slate-900" : "text-white",
             )}
           >
@@ -71,7 +87,7 @@ export function Topbar() {
         </div>
       </div>
 
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         {/* Theme Toggle Button (Dark / Light) */}
         <button
           type="button"
@@ -117,13 +133,13 @@ export function Topbar() {
         {/* User Profile */}
         <div
           className={clsx(
-            "flex items-center gap-2.5 rounded-xl border pl-1.5 pr-3.5 py-1",
+            "flex items-center gap-2.5 rounded-xl border p-1 md:pl-1.5 md:pr-3.5 md:py-1",
             isLight
               ? "border-slate-200 bg-slate-50"
               : "border-purple-900/40 bg-[#160d36]/70",
           )}
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-linear-to-br from-purple-600 via-fuchsia-500 to-indigo-500 text-xs font-bold text-white shadow-sm">
+          <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-linear-to-br from-purple-600 via-fuchsia-500 to-indigo-500 text-xs font-bold text-white shadow-sm">
             {initials}
           </div>
 
@@ -151,8 +167,9 @@ export function Topbar() {
         <button
           type="button"
           onClick={handleLogout}
+          aria-label="Sign Out"
           className={clsx(
-            "flex h-9 items-center gap-2 rounded-xl border px-3.5 text-xs font-semibold transition cursor-pointer",
+            "flex h-9 items-center gap-2 rounded-xl border px-2.5 sm:px-3.5 text-xs font-semibold transition cursor-pointer",
             isLight
               ? "border-slate-200 bg-slate-100 text-slate-700 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
               : "border-purple-900/40 bg-[#160d36]/70 text-purple-200 hover:border-purple-500/40 hover:bg-[#20134d] hover:text-white",

@@ -47,6 +47,7 @@ export type TCreateQRDTO = {
   isActive:boolean;
   folderId?: number;
   userId?: string;
+  file?: File | null;
 };
 
 export type TUpdateQRDTO = TCreateQRDTO;
@@ -98,11 +99,16 @@ export interface WifiQRContent {
 }
 
 export interface FileQRContent {
-  type: "FILE";
-
-  fileId: number;
-
+  type?: "FILE";
+  fileId?: number | null;
   fileName?: string;
+  originalName?: string;
+  mimeType?: string;
+  size?: number;
+  originalSize?: number;
+  compressed?: boolean;
+  storageKey?: string;
+  url?: string;
 }
 
 export interface VCardQRContent {

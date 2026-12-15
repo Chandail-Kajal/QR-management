@@ -125,14 +125,14 @@ export function QRPreviewModal({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-md overflow-hidden rounded-2xl border border-purple-500/30 bg-[#120a2a] text-slate-100 shadow-2xl shadow-purple-950/50"
+        className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl border border-purple-500/30 bg-[#120a2a] text-slate-100 shadow-2xl shadow-purple-950/50"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Gradient Line */}
         <div className="h-1 w-full bg-linear-to-r from-purple-600 via-fuchsia-500 to-indigo-500" />
 
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-purple-900/40 px-6 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-purple-900/40 px-4 sm:px-6 py-3.5 sm:py-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-br from-purple-600 to-indigo-600 text-white shrink-0">
               {createElement(getQRTypeIcon(qr.type), { className: "h-5 w-5" })}
@@ -173,18 +173,18 @@ export function QRPreviewModal({
         </div>
 
         {/* Body */}
-        <div className="p-6 flex flex-col items-center gap-5">
+        <div className="p-4 sm:p-6 flex flex-col items-center gap-4 sm:gap-5">
           {/* Scannable QR Frame */}
-          <div className="relative rounded-2xl bg-white p-4 shadow-xl shadow-purple-950/30 ring-4 ring-purple-500/20">
+          <div className="relative rounded-2xl bg-white p-3.5 sm:p-4 shadow-xl shadow-purple-950/30 ring-4 ring-purple-500/20">
             {dataUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={dataUrl}
                 alt={`QR Code for ${qr.name}`}
-                className="h-52 w-52 object-contain"
+                className="h-44 w-44 sm:h-52 sm:w-52 object-contain"
               />
             ) : (
-              <div className="flex h-52 w-52 items-center justify-center text-slate-400">
+              <div className="flex h-44 w-44 sm:h-52 sm:w-52 items-center justify-center text-slate-400">
                 <QrCodeIcon className="h-12 w-12 animate-pulse" />
               </div>
             )}
@@ -224,7 +224,7 @@ export function QRPreviewModal({
           </div>
 
           {/* Actions */}
-          <div className="grid w-full grid-cols-2 gap-2.5">
+          <div className="grid w-full grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button
               type="button"
               onClick={handleDownloadPng}

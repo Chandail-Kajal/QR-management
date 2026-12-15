@@ -25,7 +25,7 @@ export function resolveQRDestination(
     case "URL":
       return {
         renderMode: "REDIRECT",
-        content: { destinationUrl: (content as UrlQRContent).url },
+        content: { destinationUrl: ensureHttpUrl((content as UrlQRContent).url) },
       };
 
     case "TEXT":
@@ -88,13 +88,20 @@ export function resolveQRDestination(
         },
       };
 
-    case "GOOGLE_REVIEW":
+    case "GOOGLE_REVIEW": {
+      const rev = content as GoogleReviewQRContent;
+      const reviewTarget = rev.reviewUrl
+        ? ensureHttpUrl(rev.reviewUrl)
+        : rev.placeId
+          ? `https://search.google.com/local/writereview?placeid=${encodeURIComponent(rev.placeId)}`
+          : "";
       return {
         renderMode: "REDIRECT",
         content: {
-          destinationUrl: (content as GoogleReviewQRContent).reviewUrl,
+          destinationUrl: reviewTarget,
         },
       };
+    }
 
     case "INSTAGRAM":
     case "FACEBOOK":
@@ -105,7 +112,7 @@ export function resolveQRDestination(
       return {
         renderMode: "REDIRECT",
         content: {
-          destinationUrl: (content as UrlQRContent).url,
+          destinationUrl: ensureHttpUrl((content as UrlQRContent).url),
         },
       };
 
@@ -114,7 +121,7 @@ export function resolveQRDestination(
         return {
           renderMode: "REDIRECT",
           content: {
-            destinationUrl: (content as any).url,
+            destinationUrl: ensureHttpUrl((content as any).url),
           },
         };
       }
@@ -190,8 +197,25 @@ export function buildVCardString(content: VCardQRContent) {
     .join("\n");
 }
 
-export function buildFileUrl(content: FileQRContent) {
-  return `/files/${content.fileId}`;
+export function ensureHttpUrl(url?: string | null): string {
+  if (!url) return "";
+  const trimmed = String(url).trim();
+  if (!trimmed) return "";
+  if (trimmed.startsWith("/")) return trimmed;
+  if (/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
+export function buildFileUrl(
+  content: FileQRContent & { url?: string; storageKey?: string },
+) {
+  if (content.url) {
+    return ensureHttpUrl(content.url);
+  }
+  if (content.storageKey) {
+    return `/api/v1/public/files/${encodeURIComponent(content.storageKey)}`;
+  }
+  return content.fileId ? `/api/v1/public/files/id/${content.fileId}` : "";
 }
 
 export function buildSocialLandingUrl(content: SocialQRContent): string {

@@ -221,7 +221,7 @@ export function SubPlanDialog({
         {/* Top accent gradient bar */}
         <div className="h-1 w-full bg-linear-to-r from-purple-500 via-fuchsia-500 to-indigo-500" />
 
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           <DialogHeader className="space-y-1.5 pb-2">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-purple-500/30 bg-purple-500/15 text-purple-300">
@@ -391,7 +391,7 @@ export function SubPlanDialog({
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold uppercase tracking-wider text-purple-200/80">Price</label>
                     <Input
@@ -427,7 +427,7 @@ export function SubPlanDialog({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold uppercase tracking-wider text-purple-200/80">Interval Value</label>
                     <Input
@@ -469,7 +469,7 @@ export function SubPlanDialog({
                   Leave inputs blank or set to empty for unlimited quota access.
                 </p>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold uppercase tracking-wider text-purple-200/80">Max QR Codes</label>
                     <Input
@@ -601,7 +601,7 @@ export function SubPlanDialog({
                     Allowed QR Code Types
                   </label>
 
-                  <div className="grid grid-cols-3 gap-2.5 rounded-xl border border-purple-500/25 bg-[#0e0724] p-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 rounded-xl border border-purple-500/25 bg-[#0e0724] p-3.5">
                     {ALL_QR_TYPES.map((type) => {
                       const isChecked = selectedQRTypes.includes(type);
 

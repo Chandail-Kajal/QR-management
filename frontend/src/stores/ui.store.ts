@@ -17,6 +17,10 @@ interface UIState {
   sidebar: SidebarState;
   setSidebar: (state: SidebarState) => void;
   toggleSidebar: () => void;
+  mobileSidebarOpen: boolean;
+  setMobileSidebarOpen: (open: boolean) => void;
+  toggleMobileSidebar: () => void;
+  closeMobileSidebar: () => void;
   breadcrumbs: BreadcrumbItem[];
   setBreadcrumbs: (items: BreadcrumbItem[]) => void;
   clearBreadcrumbs: () => void;
@@ -58,6 +62,23 @@ export const useUIStore = create<UIState>()(
                 : "open",
         });
       },
+
+      mobileSidebarOpen: false,
+
+      setMobileSidebarOpen: (mobileSidebarOpen) =>
+        set({
+          mobileSidebarOpen,
+        }),
+
+      toggleMobileSidebar: () =>
+        set((state) => ({
+          mobileSidebarOpen: !state.mobileSidebarOpen,
+        })),
+
+      closeMobileSidebar: () =>
+        set({
+          mobileSidebarOpen: false,
+        }),
 
       breadcrumbs: [],
 

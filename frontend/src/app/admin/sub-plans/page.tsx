@@ -28,6 +28,7 @@ import clsx from "clsx";
 import { CreateSubPlanValues, UpdateSubPlanValues } from "./validations";
 import { BreadcrumbItem, useUIStore } from "@/stores/ui.store";
 import { Breadcrumbs } from "@/components/bread-crumbs";
+import { MobileExpandableCard } from "@/components/mobile-expandable-card";
 import { useMounted } from "@/hooks/use-mounted";
 import {
   Dialog,
@@ -79,6 +80,7 @@ export default function SubPlanManagement() {
 
   const [editingId, setEditingId] = useState<number | undefined>(undefined);
   const [editValues, setEditValues] = useState<UpdateSubPlanValues | null>(null);
+  const [expandedMobilePlanId, setExpandedMobilePlanId] = useState<number | null>(null);
 
   const handleEdit = (plan: TSubPlanDTO) => {
     setEditingId(plan.id);
@@ -130,7 +132,7 @@ export default function SubPlanManagement() {
   return (
     <div
       className={clsx(
-        "-m-6 min-h-[calc(100%+3rem)] p-6 transition-colors duration-200",
+        "-m-3.5 sm:-m-5 lg:-m-6 min-h-[calc(100%+1.75rem)] sm:min-h-[calc(100%+2.5rem)] lg:min-h-[calc(100%+3rem)] p-3.5 sm:p-5 lg:p-6 transition-colors duration-200",
         isLight
           ? "bg-[#f5f6fc] text-slate-900 selection:bg-purple-500/20"
           : "bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] text-slate-100 selection:bg-purple-500/30 selection:text-purple-200",
@@ -142,7 +144,7 @@ export default function SubPlanManagement() {
         {/* ================= HERO HEADER ================= */}
         <section
           className={clsx(
-            "relative overflow-hidden rounded-2xl border backdrop-blur-md p-6 transition-colors duration-200",
+            "relative overflow-hidden rounded-2xl border backdrop-blur-md p-4 sm:p-6 transition-colors duration-200",
             isLight
               ? "bg-white border-slate-200/90 text-slate-900 shadow-sm"
               : "border-purple-500/20 bg-[#17103a]/75 text-white shadow-xl shadow-purple-950/20",
@@ -366,7 +368,7 @@ export default function SubPlanManagement() {
 
           <div
             className={clsx(
-              "flex items-center gap-1 rounded-xl border p-1",
+              "flex flex-wrap items-center gap-1 rounded-xl border p-1",
               isLight
                 ? "border-slate-200 bg-slate-100"
                 : "border-purple-500/25 bg-[#120a2a]",
@@ -479,14 +481,169 @@ export default function SubPlanManagement() {
         ) : (
           <div
             className={clsx(
-              "overflow-hidden rounded-2xl border backdrop-blur-md shadow-xl",
+              "space-y-3 md:space-y-0 md:overflow-hidden md:rounded-2xl md:border md:backdrop-blur-md md:shadow-xl",
               isLight
-                ? "border-slate-200/90 bg-white text-slate-900 shadow-slate-200/50"
-                : "border-purple-500/20 bg-[#17103a]/75 text-white shadow-black/40",
+                ? "md:border-slate-200/90 md:bg-white md:text-slate-900 md:shadow-slate-200/50"
+                : "md:border-purple-500/20 md:bg-[#17103a]/75 md:text-white md:shadow-black/40",
             )}
           >
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+            {/* Mobile Tap-to-Expand Plan Cards (< md) */}
+            <div className="space-y-3 md:hidden">
+              {filteredPlans.map((plan) => {
+                const isExpanded = expandedMobilePlanId === plan.id;
+
+                return (
+                  <MobileExpandableCard
+                    key={plan.id}
+                    expanded={isExpanded}
+                    onToggle={() =>
+                      setExpandedMobilePlanId((prev) =>
+                        prev === plan.id ? null : plan.id,
+                      )
+                    }
+                    isLight={isLight}
+                    header={
+                      <div className="flex items-center justify-between gap-2 min-w-0">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div
+                            className={clsx(
+                              "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border",
+                              isLight
+                                ? "border-purple-200 bg-purple-50 text-purple-700"
+                                : "border-purple-500/30 bg-purple-500/15 text-purple-300",
+                            )}
+                          >
+                            <Zap className="h-4 w-4 text-fuchsia-500" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span
+                                className={clsx(
+                                  "font-bold text-sm truncate",
+                                  isLight ? "text-slate-900" : "text-white",
+                                )}
+                              >
+                                {plan.name}
+                              </span>
+                              <span
+                                className={clsx(
+                                  "h-2 w-2 rounded-full shrink-0",
+                                  plan.isActive ? "bg-emerald-400" : "bg-rose-400",
+                                )}
+                              />
+                            </div>
+                            <span
+                              className={clsx(
+                                "text-[11px] font-semibold",
+                                isLight ? "text-purple-700" : "text-fuchsia-300",
+                              )}
+                            >
+                              {plan.isFree ? "Free" : `${plan.currency} ${plan.price}`} • Every {plan.intervalValue} {plan.intervalType.toLowerCase()}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    }
+                    rows={[
+                      {
+                        label: "Description",
+                        value: (
+                          <span>{plan.description || "Standard subscription tier"}</span>
+                        ),
+                      },
+                      {
+                        label: "Pricing",
+                        value: (
+                          <span className="font-bold text-fuchsia-500">
+                            {plan.isFree ? "Free" : `${plan.currency} ${plan.price}`}
+                          </span>
+                        ),
+                      },
+                      {
+                        label: "Billing Cycle",
+                        value: (
+                          <span>
+                            Every {plan.intervalValue} {plan.intervalType.toLowerCase()}
+                          </span>
+                        ),
+                      },
+                      {
+                        label: "Allowed QR Types",
+                        value: (
+                          <div className="flex flex-wrap gap-1">
+                            {plan.allowedQRTypes && plan.allowedQRTypes.length > 0 ? (
+                              plan.allowedQRTypes.map((t) => (
+                                <span
+                                  key={t}
+                                  className={clsx(
+                                    "inline-flex items-center text-[10px] font-semibold border rounded-md px-1.5 py-0.5",
+                                    isLight
+                                      ? "border-purple-200 bg-purple-50 text-purple-700"
+                                      : "border-purple-500/30 bg-purple-500/15 text-purple-300",
+                                  )}
+                                >
+                                  {t}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="italic opacity-60">All types</span>
+                            )}
+                          </div>
+                        ),
+                      },
+                      {
+                        label: "Status",
+                        value: (
+                          <span
+                            className={clsx(
+                              "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-0.5 text-[11px] font-semibold",
+                              plan.isActive
+                                ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
+                                : "border-rose-500/30 bg-rose-500/15 text-rose-300",
+                            )}
+                          >
+                            {plan.isActive ? "Active" : "Inactive"}
+                          </span>
+                        ),
+                      },
+                      {
+                        label: "Actions",
+                        value: (
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleEdit({ ...plan, description: plan.description ?? "" })
+                              }
+                              className={clsx(
+                                "inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-semibold cursor-pointer",
+                                isLight
+                                  ? "border-slate-200 bg-white text-slate-800"
+                                  : "border-purple-500/25 bg-[#120a2a] text-purple-200",
+                              )}
+                            >
+                              <Edit size={13} /> Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPlanToDelete(plan)}
+                              className="inline-flex h-8 items-center gap-1 rounded-lg border border-rose-500/25 bg-[#120a2a] px-2.5 text-xs font-semibold text-rose-400 cursor-pointer"
+                            >
+                              <Trash2 size={13} /> Delete
+                            </button>
+                          </div>
+                        ),
+                      },
+                    ]}
+                  />
+                );
+              })}
+            </div>
+
+            {/* Desktop Table (md+) */}
+            <div className="hidden md:block">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[680px] text-left text-xs">
                 <thead>
                   <tr
                     className={clsx(
@@ -677,11 +834,12 @@ export default function SubPlanManagement() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
 
             {/* Pagination footer */}
             {paginationInfo.totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-purple-900/40 bg-purple-950/20 px-5 py-3 text-xs">
+              <div className="flex items-center justify-between rounded-2xl border md:rounded-none md:border-0 md:border-t border-purple-900/40 bg-purple-950/20 px-5 py-3 text-xs">
                 <span className="text-purple-300/70">
                   Page <strong className="text-white">{page}</strong> of{" "}
                   <strong className="text-white">{paginationInfo.totalPages}</strong>

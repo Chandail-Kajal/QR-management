@@ -25,6 +25,7 @@ import {
 import { api } from "@/lib/api";
 import { BreadcrumbItem, useUIStore } from "@/stores/ui.store";
 import { Breadcrumbs } from "@/components/bread-crumbs";
+import { MobileExpandableCard } from "@/components/mobile-expandable-card";
 import { useMounted } from "@/hooks/use-mounted";
 import clsx from "clsx";
 
@@ -225,9 +226,9 @@ function AssignPlanModal({ user, plans, onClose, onSuccess }: AssignPlanModalPro
         </div>
 
         {/* MODAL BODY */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5 overflow-y-auto max-h-[75dvh]">
           {/* User Preview Card */}
-          <div className="bg-[#0e0724] border border-purple-500/25 p-4 rounded-xl flex items-center justify-between">
+          <div className="bg-[#0e0724] border border-purple-500/25 p-3.5 sm:p-4 rounded-xl flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="font-bold text-sm text-white">{user.name}</p>
               <p className="text-xs text-purple-300/60">{user.email}</p>
@@ -505,7 +506,7 @@ export default function AdminBillingPage() {
     return (
       <div
         className={clsx(
-          "-m-6 min-h-[calc(100%+3rem)] p-6 flex items-center justify-center transition-colors duration-200",
+          "-m-3.5 sm:-m-5 lg:-m-6 min-h-[calc(100%+1.75rem)] sm:min-h-[calc(100%+2.5rem)] lg:min-h-[calc(100%+3rem)] p-3.5 sm:p-5 lg:p-6 flex items-center justify-center transition-colors duration-200",
           isLight
             ? "bg-[#f5f6fc] text-slate-900"
             : "bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] text-slate-100",
@@ -538,7 +539,7 @@ export default function AdminBillingPage() {
     return (
       <div
         className={clsx(
-          "-m-6 min-h-[calc(100%+3rem)] p-6 flex items-center justify-center transition-colors duration-200",
+          "-m-3.5 sm:-m-5 lg:-m-6 min-h-[calc(100%+1.75rem)] sm:min-h-[calc(100%+2.5rem)] lg:min-h-[calc(100%+3rem)] p-3.5 sm:p-5 lg:p-6 flex items-center justify-center transition-colors duration-200",
           isLight
             ? "bg-[#f5f6fc] text-slate-900"
             : "bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] text-slate-100",
@@ -587,7 +588,7 @@ export default function AdminBillingPage() {
   return (
     <div
       className={clsx(
-        "-m-6 min-h-[calc(100%+3rem)] p-6 transition-colors duration-200",
+        "-m-3.5 sm:-m-5 lg:-m-6 min-h-[calc(100%+1.75rem)] sm:min-h-[calc(100%+2.5rem)] lg:min-h-[calc(100%+3rem)] p-3.5 sm:p-5 lg:p-6 transition-colors duration-200",
         isLight
           ? "bg-[#f5f6fc] text-slate-900 selection:bg-purple-500/20"
           : "bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] text-slate-100 selection:bg-purple-500/30 selection:text-purple-200",
@@ -633,7 +634,7 @@ export default function AdminBillingPage() {
         <Breadcrumbs variant={isLight ? "light" : "dark"} />
 
         {/* HEADER SECTION */}
-        <section className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-6">
+        <section className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-4 sm:p-6">
           <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-purple-600/20 blur-3xl" />
           <div className="pointer-events-none absolute -left-20 -bottom-24 h-56 w-56 rounded-full bg-indigo-600/20 blur-3xl" />
 
@@ -708,7 +709,7 @@ export default function AdminBillingPage() {
         <section className="flex flex-col gap-3 rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             {/* Search Bar */}
-            <div className="relative flex-1 min-w-[260px]">
+            <div className="relative flex-1 min-w-0 w-full">
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-purple-400/60" />
               <input
                 type="text"
@@ -861,10 +862,144 @@ export default function AdminBillingPage() {
           </div>
         </div>
 
-        {/* DATA TABLE */}
-        <div className="overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md shadow-xl shadow-black/40">
+        {/* MOBILE EXPANDABLE CARDS (< md) + DESKTOP DATA TABLE (md+) */}
+        <div className="space-y-3 md:hidden">
+          {filteredUsers.length === 0 ? (
+            <div className="rounded-2xl border border-purple-500/20 bg-[#17103a]/75 py-12 text-center text-xs text-purple-300/50 font-medium">
+              No matching user billing records found.
+            </div>
+          ) : (
+            filteredUsers.map((user) => {
+              const isExpanded = expandedUserId === user.id;
+              const durationText = calculateDuration(user.firstQrDate, durationUnit);
+              const usagePercent = Math.min(Math.round((user.totalQRs / (user.maxQRs || 1)) * 100), 100);
+
+              return (
+                <MobileExpandableCard
+                  key={user.id}
+                  expanded={isExpanded}
+                  onToggle={() => toggleExpand(user.id)}
+                  isLight={isLight}
+                  header={
+                    <div className="flex items-center justify-between gap-2 min-w-0">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-9 h-9 shrink-0 rounded-xl bg-purple-500/20 border border-purple-500/30 text-purple-200 font-bold flex items-center justify-center text-xs">
+                          {user.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div className="min-w-0">
+                          <div className={clsx("font-bold text-sm truncate", isLight ? "text-slate-900" : "text-white")}>
+                            {user.name}
+                          </div>
+                          <div className={clsx("text-[11px] truncate", isLight ? "text-slate-500" : "text-purple-300/60")}>
+                            {user.plan}
+                          </div>
+                        </div>
+                      </div>
+                      <span className="text-xs font-bold text-emerald-400 shrink-0 tabular-nums">
+                        ${user.monthlyRevenue}/mo
+                      </span>
+                    </div>
+                  }
+                  rows={[
+                    {
+                      label: "Email",
+                      value: <span className="break-all">{user.email}</span>,
+                    },
+                    {
+                      label: "Plan & Status",
+                      value: (
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-semibold">{user.plan}</span>
+                            <span
+                              className={clsx(
+                                "inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border",
+                                user.status === "ACTIVE"
+                                  ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-300"
+                                  : user.status === "EXPIRING_SOON"
+                                    ? "bg-amber-500/15 border-amber-500/30 text-amber-300"
+                                    : "bg-rose-500/15 border-rose-500/30 text-rose-300",
+                              )}
+                            >
+                              {user.status.replace("_", " ")}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedUserForPlan(user)}
+                            className="px-2.5 py-1 bg-[#120a2a] hover:bg-purple-600/30 text-purple-300 hover:text-white font-bold text-[11px] rounded-lg border border-purple-500/25 transition-all cursor-pointer"
+                          >
+                            Connect Plan
+                          </button>
+                        </div>
+                      ),
+                    },
+                    {
+                      label: "QRs Created",
+                      value: (
+                        <div className="w-full max-w-[160px]">
+                          <div className="font-bold">
+                            {user.totalQRs} <span className="text-[11px] opacity-60 font-normal">/ {user.maxQRs}</span>
+                          </div>
+                          <div className="w-full bg-[#0e0724] border border-purple-900/40 h-1.5 rounded-full mt-1 overflow-hidden">
+                            <div
+                              className={clsx("h-full rounded-full", usagePercent > 85 ? "bg-amber-400" : "bg-purple-500")}
+                              style={{ width: `${usagePercent}%` }}
+                            />
+                          </div>
+                        </div>
+                      ),
+                    },
+                    {
+                      label: "QR Duration",
+                      value: (
+                        <div>
+                          <span className="font-semibold">{durationText}</span>{" "}
+                          <span className="text-[11px] opacity-60">
+                            (since {new Date(user.firstQrDate).toLocaleDateString()})
+                          </span>
+                        </div>
+                      ),
+                    },
+                    {
+                      label: "Total Scans",
+                      value: <span className="font-bold text-fuchsia-400">{user.totalScans.toLocaleString()}</span>,
+                    },
+                    {
+                      label: "Monthly Rev",
+                      value: <span className="font-bold text-emerald-400">${user.monthlyRevenue}</span>,
+                    },
+                  ]}
+                  footer={
+                    <div className="grid grid-cols-4 gap-2 text-center text-[11px]">
+                      <div className="rounded-lg border border-purple-500/20 p-1.5">
+                        <div className="opacity-60">URL</div>
+                        <div className="font-bold">{user.qrBreakdown.url}</div>
+                      </div>
+                      <div className="rounded-lg border border-purple-500/20 p-1.5">
+                        <div className="opacity-60">vCard</div>
+                        <div className="font-bold">{user.qrBreakdown.vcard}</div>
+                      </div>
+                      <div className="rounded-lg border border-purple-500/20 p-1.5">
+                        <div className="opacity-60">Social</div>
+                        <div className="font-bold">{user.qrBreakdown.social}</div>
+                      </div>
+                      <div className="rounded-lg border border-purple-500/20 p-1.5">
+                        <div className="opacity-60">File</div>
+                        <div className="font-bold">{user.qrBreakdown.file}</div>
+                      </div>
+                    </div>
+                  }
+                />
+              );
+            })
+          )}
+        </div>
+
+        {/* DATA TABLE (md+) */}
+        <div className="hidden md:block overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md shadow-xl shadow-black/40">
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full min-w-[740px] text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-purple-500/15 bg-purple-950/40 text-[11px] font-semibold uppercase tracking-wider text-purple-200/70">
                   <th className="py-3.5 px-4 pl-6">User Details</th>

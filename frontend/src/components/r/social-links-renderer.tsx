@@ -144,7 +144,7 @@ export function SocialRenderer({ content }: { content: SocialQRContent }) {
   ) as [string, string][];
 
   return (
-    <div className="bg-black flex flex-col items-center justify-start p-4 py-12">
+    <div className="min-h-dvh bg-black flex flex-col items-center justify-start p-4 py-8 sm:py-12">
       <div className="relative w-full max-w-md">
         {/* Ambient glow */}
         <div
@@ -194,7 +194,7 @@ export function SocialRenderer({ content }: { content: SocialQRContent }) {
             "
           />
 
-          <div className="relative z-10 p-8">
+          <div className="relative z-10 p-5 sm:p-8">
             {/* Profile */}
             <div className="flex flex-col items-center text-center">
               <div

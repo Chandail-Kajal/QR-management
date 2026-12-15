@@ -276,7 +276,7 @@ export function DashboardView() {
       {/* ================= HERO BANNER ================= */}
       <section
         className={clsx(
-          "relative overflow-hidden rounded-2xl border backdrop-blur-md p-6 sm:p-7 transition-colors duration-200",
+          "relative overflow-hidden rounded-2xl border backdrop-blur-md p-4 sm:p-6 lg:p-7 transition-colors duration-200",
           isLight
             ? "bg-white/95 border-slate-200 shadow-md shadow-slate-200/60 text-slate-900"
             : "border-purple-500/20 bg-[#17103a]/75 text-white shadow-xl shadow-purple-950/20",
@@ -894,7 +894,7 @@ export function DashboardView() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Link
                   href="/admin/users"
                   className={clsx(
@@ -1739,7 +1739,7 @@ export function DashboardView() {
                   <div
                     key={qr.id}
                     className={clsx(
-                      "group flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition",
+                      "group flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition",
                       isLight
                         ? "border-slate-200/80 bg-slate-50/70 hover:border-purple-300 hover:bg-white hover:shadow-xs"
                         : "border-purple-900/35 bg-[#130b2c]/80 hover:border-purple-500/40 hover:bg-[#1a0f3b]",
@@ -1803,7 +1803,7 @@ export function DashboardView() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
                       <div className="text-right tabular-nums mr-1">
                         <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
                           {Number(qr.scanCount).toLocaleString()}

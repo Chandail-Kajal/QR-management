@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronRight, Sparkles, ShieldCheck, Moon, Sun } from "lucide-react";
+import { ChevronDown, ChevronRight, Sparkles, ShieldCheck, Moon, Sun, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import clsx from "clsx";
 import { Role } from "@/lib/roles";
@@ -30,6 +30,7 @@ interface SidebarItemProps {
   role: Role;
   level?: number;
   isLight?: boolean;
+  onNavigate?: () => void;
 }
 
 function SidebarItem({
@@ -39,6 +40,7 @@ function SidebarItem({
   role,
   level = 0,
   isLight = false,
+  onNavigate,
 }: SidebarItemProps) {
   const router = useRouter();
   const active = isItemActive(item, pathname);
@@ -58,6 +60,7 @@ function SidebarItem({
             setOpen((o) => !o);
           } else if (item.href) {
             router.push(item.href);
+            onNavigate?.();
           }
         }}
         title={collapsed ? item.label : undefined}
@@ -126,16 +129,18 @@ function SidebarItem({
             role={role}
             level={level + 1}
             isLight={isLight}
+            onNavigate={onNavigate}
           />
         ))}
     </>
   );
 }
 
-export function Sidebar() {
+export function Sidebar({ isMobileDrawer = false }: { isMobileDrawer?: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
   const sidebar = useUIStore((s) => s.sidebar);
+  const closeMobileSidebar = useUIStore((s) => s.closeMobileSidebar);
   const theme = useUIStore((s) => s.theme);
   const toggleTheme = useUIStore((s) => s.toggleTheme);
   const { user, subscription } = useAuthStore();
@@ -143,22 +148,23 @@ export function Sidebar() {
 
   const mounted = useMounted();
 
-  if (sidebar === "closed") {
+  if (!isMobileDrawer && sidebar === "closed") {
     return null;
   }
 
   const isLight = mounted && theme === "light";
-  const collapsed = sidebar === "compact";
+  const collapsed = isMobileDrawer ? false : sidebar === "compact";
   const isAdmin = role === "ADMIN";
+  const handleCloseMobile = isMobileDrawer ? closeMobileSidebar : undefined;
 
   return (
     <aside
       className={clsx(
-        "relative flex h-full min-h-screen flex-col overflow-hidden transition-all duration-300 select-none",
+        "relative flex h-full flex-col overflow-hidden transition-all duration-300 select-none",
         isLight
           ? "bg-white border-r border-slate-200 text-slate-800 shadow-xs [color-scheme:light]"
           : "bg-linear-to-b from-[#130b2e] via-[#0e0824] to-[#080416] border-r border-purple-900/35 text-slate-100 [color-scheme:dark]",
-        collapsed ? "w-20" : "w-64",
+        isMobileDrawer ? "w-full shadow-2xl" : collapsed ? "w-20" : "w-64",
       )}
     >
       {/* Subtle Ambient Glow (Dark Mode only) */}
@@ -170,45 +176,70 @@ export function Sidebar() {
       )}
 
       {/* Brand Header */}
-      <button
-        type="button"
-        onClick={() => router.push("/admin/dashboard")}
+      <div
         className={clsx(
-          "relative flex h-16 shrink-0 items-center px-4 transition-colors cursor-pointer",
+          "relative flex h-16 shrink-0 items-center justify-between px-4 transition-colors",
           isLight
-            ? "border-b border-slate-200 bg-white hover:bg-slate-50/80"
-            : "border-b border-purple-900/35 bg-[#12092b]/60 hover:bg-[#1a0f3b]/70",
-          collapsed ? "justify-center" : "gap-3",
+            ? "border-b border-slate-200 bg-white"
+            : "border-b border-purple-900/35 bg-[#12092b]/60",
         )}
       >
-        <div className="h-9 w-9 bg-linear-to-br from-purple-600 via-fuchsia-500 to-indigo-500 rounded-lg flex items-center justify-center font-bold text-base text-white shadow-lg shadow-purple-950/40 shrink-0">
-          QR
-        </div>
-
-        {!collapsed && (
-          <div className="flex flex-col text-left min-w-0">
-            <span
-              className={clsx(
-                "font-bold text-base tracking-tight leading-tight",
-                isLight ? "text-slate-900" : "text-white",
-              )}
-            >
-              Smart{" "}
-              <span className="bg-linear-to-r from-purple-500 via-fuchsia-500 to-indigo-500 bg-clip-text text-transparent">
-                QR
-              </span>
-            </span>
-            <span
-              className={clsx(
-                "text-[10px] font-semibold uppercase tracking-widest",
-                isLight ? "text-purple-600" : "text-purple-300/60",
-              )}
-            >
-              {isAdmin ? "Admin Portal" : "Workspace"}
-            </span>
+        <button
+          type="button"
+          onClick={() => {
+            router.push("/admin/dashboard");
+            handleCloseMobile?.();
+          }}
+          className={clsx(
+            "flex flex-1 min-w-0 items-center text-left cursor-pointer",
+            collapsed ? "justify-center" : "gap-3",
+          )}
+        >
+          <div className="h-9 w-9 bg-linear-to-br from-purple-600 via-fuchsia-500 to-indigo-500 rounded-lg flex items-center justify-center font-bold text-base text-white shadow-lg shadow-purple-950/40 shrink-0">
+            QR
           </div>
+
+          {!collapsed && (
+            <div className="flex flex-col text-left min-w-0">
+              <span
+                className={clsx(
+                  "font-bold text-base tracking-tight leading-tight",
+                  isLight ? "text-slate-900" : "text-white",
+                )}
+              >
+                Smart{" "}
+                <span className="bg-linear-to-r from-purple-500 via-fuchsia-500 to-indigo-500 bg-clip-text text-transparent">
+                  QR
+                </span>
+              </span>
+              <span
+                className={clsx(
+                  "text-[10px] font-semibold uppercase tracking-widest",
+                  isLight ? "text-purple-600" : "text-purple-300/60",
+                )}
+              >
+                {isAdmin ? "Admin Portal" : "Workspace"}
+              </span>
+            </div>
+          )}
+        </button>
+
+        {isMobileDrawer && (
+          <button
+            type="button"
+            onClick={closeMobileSidebar}
+            aria-label="Close navigation menu"
+            className={clsx(
+              "flex h-8 w-8 items-center justify-center rounded-lg border transition cursor-pointer shrink-0",
+              isLight
+                ? "border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200"
+                : "border-purple-900/50 bg-[#1a113a] text-purple-200 hover:text-white",
+            )}
+          >
+            <X className="h-4 w-4" />
+          </button>
         )}
-      </button>
+      </div>
 
       {/* Navigation */}
       <nav className="relative flex-1 min-h-0 overflow-y-auto px-3 py-4 space-y-1.5">
@@ -230,6 +261,7 @@ export function Sidebar() {
             pathname={pathname}
             role={role as Role}
             isLight={isLight}
+            onNavigate={handleCloseMobile}
           />
         ))}
       </nav>
@@ -327,9 +359,10 @@ export function Sidebar() {
             </div>
             <button
               type="button"
-              onClick={() =>
-                router.push(isAdmin ? "/admin/sub-plans" : "/admin/folders")
-              }
+              onClick={() => {
+                router.push(isAdmin ? "/admin/sub-plans" : "/admin/folders");
+                handleCloseMobile?.();
+              }}
               className="w-full rounded-xl bg-linear-to-r from-purple-600 to-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-md shadow-purple-950/40 transition hover:opacity-95 cursor-pointer"
             >
               {isAdmin ? "Manage Plans" : "View Folders"}

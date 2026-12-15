@@ -72,26 +72,51 @@ export async function getQrTypeCounts(data: {
   return result;
 }
 
+function buildQrRequestBody(data: TCreateQRDTO) {
+  const { file, ...rest } = data;
+  if (file instanceof File) {
+    const formData = new FormData();
+    formData.append("name", rest.name);
+    formData.append("type", rest.type);
+    formData.append("isActive", String(rest.isActive ?? true));
+    formData.append("content", JSON.stringify(rest.content ?? {}));
+    if (rest.folderId !== undefined && rest.folderId !== null) {
+      formData.append("folderId", String(rest.folderId));
+    }
+    if (rest.userId !== undefined && rest.userId !== null) {
+      formData.append("userId", String(rest.userId));
+    }
+    if (rest.scanLimit !== undefined && rest.scanLimit !== null) {
+      formData.append("scanLimit", String(rest.scanLimit));
+    }
+    formData.append("file", file);
+    return formData;
+  }
+  return rest;
+}
+
 export async function createQR(data: TCreateQRDTO) {
   try {
-    const res = await api.post<IApiResponse<TQRDTO>>("/qrs", data);
+    const body = buildQrRequestBody(data);
+    const res = await api.post<IApiResponse<TQRDTO>>("/qrs", body);
     return res.data.data;
   } catch (error) {
     throw new Error(
       (error as AxiosError<IApiResponse<IApiMetaErrorStack>>).response?.data
-        .message,
+        ?.message || "Failed to create QR code",
     );
   }
 }
 
 export async function updateQr(id: number | string, data: TUpdateQRDTO) {
   try {
-    const res = await api.patch<IApiResponse<TQRDTO>>("/qrs/" + id, data);
+    const body = buildQrRequestBody(data);
+    const res = await api.patch<IApiResponse<TQRDTO>>("/qrs/" + id, body);
     return res.data.data;
   } catch (error) {
     throw new Error(
       (error as AxiosError<IApiResponse<IApiMetaErrorStack>>).response?.data
-        .message,
+        ?.message || "Failed to update QR code",
     );
   }
 }

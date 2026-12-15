@@ -38,16 +38,16 @@ export function downloadVCard(content: VCardQRContent) {
 
 export function VCardRenderer({ content }: { content: VCardQRContent }) {
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center p-4 overflow-hidden">
-      <div className="relative">
+    <div className="min-h-dvh bg-black flex items-center justify-center p-4 overflow-hidden">
+      <div className="relative w-full max-w-[420px]">
         <div className="absolute inset-0 rounded-4xl blur-3xl opacity-60 bg-linear-to-r from-purple-500 via-pink-500 to-cyan-500 animate-pulse" />
 
         <Card
           className="
             relative
-            w-105
+            w-full
             overflow-hidden
-            rounded-4xl
+            rounded-3xl sm:rounded-4xl
             border-white/20
             bg-black/80
             backdrop-blur-xl
@@ -71,11 +71,11 @@ export function VCardRenderer({ content }: { content: VCardQRContent }) {
             "
           />
 
-          <div className="relative z-10 p-8">
-            <div className="flex flex-col items-center">
+          <div className="relative z-10 p-5 sm:p-8">
+            <div className="flex flex-col items-center text-center">
               <div
                 className="
-                  h-32 w-32 rounded-full
+                  h-24 w-24 sm:h-32 sm:w-32 rounded-full
                   bg-linear-to-br
                   from-purple-500
                   to-cyan-500
@@ -83,11 +83,11 @@ export function VCardRenderer({ content }: { content: VCardQRContent }) {
                 "
               >
                 <div className="h-full w-full rounded-full bg-black flex items-center justify-center">
-                  <span className="text-5xl">👤</span>
+                  <span className="text-4xl sm:text-5xl">👤</span>
                 </div>
               </div>
 
-              <h1 className="mt-6 text-3xl font-bold text-white">
+              <h1 className="mt-5 sm:mt-6 text-2xl sm:text-3xl font-bold text-white break-words max-w-full">
                 {content.firstName} {content.lastName}
               </h1>
 

@@ -46,7 +46,7 @@ export default function LandingPage() {
             : 'bg-slate-950/90 border-b border-slate-900',
         )}
       >
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center space-x-3">
             <div className="h-9 w-9 bg-linear-to-br from-purple-600 via-fuchsia-500 to-indigo-500 rounded-lg flex items-center justify-center font-bold text-xl text-white shadow-md shadow-purple-500/30">
               QR
@@ -154,7 +154,7 @@ export default function LandingPage() {
 
             <Link
               href="/login"
-              className="px-5 py-2 rounded-lg bg-linear-to-r from-purple-600 to-indigo-600 hover:opacity-90 text-sm font-semibold text-white shadow-md shadow-purple-600/30 transition-all duration-200 transform hover:-translate-y-0.5"
+              className="px-4 sm:px-5 py-2 rounded-lg bg-linear-to-r from-purple-600 to-indigo-600 hover:opacity-90 text-xs sm:text-sm font-semibold text-white shadow-md shadow-purple-600/30 transition-all duration-200 transform hover:-translate-y-0.5 whitespace-nowrap"
             >
               Log In
             </Link>
@@ -165,10 +165,10 @@ export default function LandingPage() {
       {/* ================= MAIN ================= */}
       <main className="grow">
         {/* HERO */}
-        <section className="max-w-4xl mx-auto px-6 pt-24 pb-16 text-center">
+        <section className="max-w-4xl mx-auto px-4 sm:px-6 pt-14 sm:pt-24 pb-12 sm:pb-16 text-center">
           <h1
             className={clsx(
-              'text-4xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight',
+              'text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight mb-5 sm:mb-6 leading-tight',
               isLight ? 'text-slate-900' : 'text-white',
             )}
           >
@@ -211,20 +211,20 @@ export default function LandingPage() {
         <section
           id="dynamic-features"
           className={clsx(
-            'max-w-6xl mx-auto px-6 py-20 border-t transition-colors',
+            'max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 border-t transition-colors',
             isLight ? 'border-slate-200' : 'border-slate-900',
           )}
         >
           <h2
             className={clsx(
-              'text-2xl md:text-3xl font-bold mb-10 text-center',
+              'text-2xl md:text-3xl font-bold mb-8 sm:mb-10 text-center',
               isLight ? 'text-slate-900' : 'text-white',
             )}
           >
             Choose a QR type
           </h2>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
             {qrFeatures.map((feat, idx) => {
               const isSelected = selectedType === feat.name;
               return (
@@ -234,7 +234,7 @@ export default function LandingPage() {
                   onMouseEnter={() => setSelectedType(feat.name)}
                   onFocus={() => setSelectedType(feat.name)}
                   className={clsx(
-                    'group relative p-8 rounded-2xl border cursor-pointer transition-all duration-300 flex flex-col items-center justify-center text-center gap-3 transform hover:-translate-y-1 hover:scale-[1.03]',
+                    'group relative p-5 sm:p-8 rounded-2xl border cursor-pointer transition-all duration-300 flex flex-col items-center justify-center text-center gap-2.5 sm:gap-3 transform hover:-translate-y-1 hover:scale-[1.03]',
                     isSelected
                       ? 'bg-linear-to-br from-purple-600 to-indigo-600 border-transparent text-white shadow-xl shadow-purple-500/25'
                       : isLight

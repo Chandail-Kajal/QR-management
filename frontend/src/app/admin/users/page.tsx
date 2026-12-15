@@ -33,6 +33,7 @@ import { useRouter } from "next/navigation";
 import { ChangePasswordDialog } from "./components/change-password";
 import { BreadcrumbItem, useUIStore } from "@/stores/ui.store";
 import { Breadcrumbs } from "@/components/bread-crumbs";
+import { MobileExpandableCard } from "@/components/mobile-expandable-card";
 import { useMounted } from "@/hooks/use-mounted";
 import clsx from "clsx";
 import {
@@ -93,6 +94,7 @@ export default function UserManagement() {
 
   const [editingUser, setEditingUser] = useState<TUserDTO | null>(null);
   const [userPasswordResetId, setUserPasswordResetId] = useState<number | undefined>(undefined);
+  const [expandedMobileUserId, setExpandedMobileUserId] = useState<number | null>(null);
 
   useEffect(() => {
     const crumbs: BreadcrumbItem[] = [
@@ -123,7 +125,7 @@ export default function UserManagement() {
   return (
     <div
       className={clsx(
-        "-m-6 min-h-[calc(100%+3rem)] p-6 transition-colors duration-200",
+        "-m-3.5 sm:-m-5 lg:-m-6 min-h-[calc(100%+1.75rem)] sm:min-h-[calc(100%+2.5rem)] lg:min-h-[calc(100%+3rem)] p-3.5 sm:p-5 lg:p-6 transition-colors duration-200",
         isLight
           ? "bg-[#f5f6fc] text-slate-900 selection:bg-purple-500/20"
           : "bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] text-slate-100 selection:bg-purple-500/30 selection:text-purple-200",
@@ -133,7 +135,7 @@ export default function UserManagement() {
         <Breadcrumbs variant={isLight ? "light" : "dark"} />
 
         {/* ================= HERO HEADER ================= */}
-        <section className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-6">
+        <section className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-4 sm:p-6">
           <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-purple-600/20 blur-3xl" />
           <div className="pointer-events-none absolute -left-20 -bottom-24 h-56 w-56 rounded-full bg-indigo-600/20 blur-3xl" />
 
@@ -265,7 +267,7 @@ export default function UserManagement() {
             )}
           </div>
 
-          <div className="flex items-center gap-1 rounded-xl border border-purple-500/25 bg-[#120a2a] p-1">
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-purple-500/25 bg-[#120a2a] p-1">
             {[
               { id: "all", label: "All Users" },
               { id: "active", label: "Active" },
@@ -329,9 +331,186 @@ export default function UserManagement() {
             </button>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md shadow-xl shadow-black/40">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+          <div className="space-y-3 md:space-y-0 md:overflow-hidden md:rounded-2xl md:border md:border-purple-500/20 md:bg-[#17103a]/75 md:backdrop-blur-md md:shadow-xl md:shadow-black/40">
+            {/* Mobile Tap-to-Expand User Cards (< md) */}
+            <div className="space-y-3 md:hidden">
+              {rawUsers.map((user) => {
+                const isActive = user.status === "ACTIVE";
+                const isExpanded = expandedMobileUserId === user.id;
+
+                return (
+                  <MobileExpandableCard
+                    key={user.id}
+                    expanded={isExpanded}
+                    onToggle={() =>
+                      setExpandedMobileUserId((prev) =>
+                        prev === user.id ? null : user.id,
+                      )
+                    }
+                    isLight={isLight}
+                    header={
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-purple-500/30 bg-purple-500/20 text-xs font-bold text-purple-200">
+                          {user.name ? user.name.charAt(0).toUpperCase() : "U"}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              className={clsx(
+                                "text-sm font-bold truncate",
+                                isLight ? "text-slate-900" : "text-white",
+                              )}
+                            >
+                              {user.name}
+                            </span>
+                            <span
+                              className={clsx(
+                                "h-2 w-2 rounded-full shrink-0",
+                                isActive ? "bg-emerald-400" : "bg-rose-400",
+                              )}
+                            />
+                          </div>
+                          <div
+                            className={clsx(
+                              "text-[11px] truncate",
+                              isLight ? "text-slate-500" : "text-purple-300/60",
+                            )}
+                          >
+                            ID #{user.id} • {user.email}
+                          </div>
+                        </div>
+                      </div>
+                    }
+                    rows={[
+                      {
+                        label: "Email",
+                        value: (
+                          <div className="inline-flex items-center gap-1.5 break-all">
+                            <Mail
+                              className={clsx(
+                                "h-3.5 w-3.5 shrink-0",
+                                isLight ? "text-black" : "text-white",
+                              )}
+                            />
+                            <span>{user.email}</span>
+                          </div>
+                        ),
+                      },
+                      {
+                        label: "Status",
+                        value: (
+                          <span
+                            className={clsx(
+                              "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-0.5 text-[11px] font-semibold",
+                              isActive
+                                ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
+                                : "border-rose-500/30 bg-rose-500/15 text-rose-300",
+                            )}
+                          >
+                            <span
+                              className={clsx(
+                                "h-1.5 w-1.5 rounded-full",
+                                isActive ? "bg-emerald-400" : "bg-rose-400",
+                              )}
+                            />
+                            {user.status}
+                          </span>
+                        ),
+                      },
+                      {
+                        label: "Joined",
+                        value: (
+                          <div className="inline-flex items-center gap-1.5">
+                            <Calendar
+                              className={clsx(
+                                "h-3 w-3",
+                                isLight ? "text-black" : "text-white",
+                              )}
+                            />
+                            <span>
+                              {new Date(user.createdAt).toLocaleDateString(
+                                undefined,
+                                {
+                                  year: "numeric",
+                                  month: "short",
+                                  day: "numeric",
+                                },
+                              )}
+                            </span>
+                          </div>
+                        ),
+                      },
+                      {
+                        label: "Actions",
+                        value: (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                router.push(`/admin/users/${user.id}/folders`)
+                              }
+                              className={clsx(
+                                "flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition cursor-pointer",
+                                isLight
+                                  ? "border-slate-200 bg-white text-black hover:border-purple-300"
+                                  : "border-purple-500/25 bg-[#120a2a] text-purple-300 hover:text-white",
+                              )}
+                            >
+                              <FolderOpen size={13} />
+                              Folders
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setUserPasswordResetId(user.id);
+                                setPasswordChangeModalOpen(true);
+                              }}
+                              title="Reset Password"
+                              className={clsx(
+                                "flex h-8 w-8 items-center justify-center rounded-lg border transition cursor-pointer",
+                                isLight
+                                  ? "border-slate-200 bg-white text-black hover:border-amber-400"
+                                  : "border-amber-500/25 bg-[#120a2a] text-amber-300",
+                              )}
+                            >
+                              <KeyRound size={13} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingUser(user);
+                                setOpen(true);
+                              }}
+                              title="Edit User"
+                              className={clsx(
+                                "flex h-8 w-8 items-center justify-center rounded-lg border transition cursor-pointer",
+                                isLight
+                                  ? "border-slate-200 bg-white text-black hover:border-purple-300"
+                                  : "border-purple-500/25 bg-[#120a2a] text-purple-300",
+                              )}
+                            >
+                              <Pencil size={13} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setUserToDelete(user)}
+                              title="Delete User"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-500/25 bg-[#120a2a] text-rose-400 transition hover:bg-rose-500/20 cursor-pointer"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        ),
+                      },
+                    ]}
+                  />
+                );
+              })}
+            </div>
+
+            {/* Desktop Table (md+) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full min-w-[680px] text-left text-xs">
                 <thead>
                   <tr className="border-b border-purple-500/15 bg-purple-950/40 text-[11px] font-semibold uppercase tracking-wider text-purple-200/70">
                     <th className="px-5 py-3.5">User</th>

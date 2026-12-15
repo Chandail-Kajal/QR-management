@@ -34,6 +34,7 @@ import { useRouter } from "next/navigation";
 import { BreadcrumbItem, useUIStore } from "@/stores/ui.store";
 import { useUserById } from "@/hooks/use-users";
 import { Breadcrumbs } from "../bread-crumbs";
+import { MobileExpandableCard } from "../mobile-expandable-card";
 import { useMounted } from "@/hooks/use-mounted";
 import { TFolderDTO } from "@/types/folder";
 import clsx from "clsx";
@@ -62,6 +63,7 @@ export function FoldersPage({ userId }: { userId?: string }) {
   } | null>(null);
 
   const [folderToDelete, setFolderToDelete] = useState<TFolderDTO | null>(null);
+  const [expandedMobileFolderId, setExpandedMobileFolderId] = useState<number | null>(null);
 
   const { data: userDetails } = useUserById(userId, !!userId);
   const { data, isLoading } = useFolders(1, debouncedSearch, userId);
@@ -153,7 +155,7 @@ export function FoldersPage({ userId }: { userId?: string }) {
   return (
     <div
       className={clsx(
-        "-m-6 min-h-[calc(100%+3rem)] p-6 transition-colors duration-200",
+        "-m-3.5 sm:-m-5 lg:-m-6 min-h-[calc(100%+1.75rem)] sm:min-h-[calc(100%+2.5rem)] lg:min-h-[calc(100%+3rem)] p-3.5 sm:p-5 lg:p-6 transition-colors duration-200",
         isLight
           ? "bg-[#f5f6fc] text-slate-900 selection:bg-purple-500/20"
           : "bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] text-slate-100 selection:bg-purple-500/30 selection:text-purple-200",
@@ -163,7 +165,7 @@ export function FoldersPage({ userId }: { userId?: string }) {
         <Breadcrumbs variant={isLight ? "light" : "dark"} />
 
         {/* ================= HERO HEADER ================= */}
-        <section className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-6">
+        <section className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-4 sm:p-6">
           <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-purple-600/20 blur-3xl" />
           <div className="pointer-events-none absolute -left-20 -bottom-24 h-56 w-56 rounded-full bg-indigo-600/20 blur-3xl" />
 
@@ -393,10 +395,105 @@ export function FoldersPage({ userId }: { userId?: string }) {
             />
           </div>
         ) : (
-          /* ================= LIST / TABLE VIEW ================= */
-          <div className="overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md shadow-xl shadow-black/40">
+          /* ================= RESPONSIVE MOBILE CARDS + DESKTOP LIST / TABLE VIEW ================= */
+          <>
+            <div className="space-y-3 md:hidden">
+              {sortedFolders.map((folder) => {
+                const isExpanded = expandedMobileFolderId === folder.id;
+
+                return (
+                  <MobileExpandableCard
+                    key={folder.id}
+                    expanded={isExpanded}
+                    onToggle={() =>
+                      setExpandedMobileFolderId((prev) =>
+                        prev === folder.id ? null : folder.id,
+                      )
+                    }
+                    isLight={isLight}
+                    header={
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-purple-500/30 bg-purple-500/15 text-purple-300">
+                          <Folder className="h-4 w-4" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className={clsx("font-bold text-sm truncate", isLight ? "text-slate-900" : "text-white")}>
+                            {folder.name}
+                          </div>
+                          <div className={clsx("text-[11px]", isLight ? "text-slate-500" : "text-purple-300/60")}>
+                            {folder.qrCount} QRs • {folder.totalScans} scans
+                          </div>
+                        </div>
+                      </div>
+                    }
+                    rows={[
+                      {
+                        label: "QR Codes",
+                        value: <span className="font-semibold">{folder.qrCount}</span>,
+                      },
+                      {
+                        label: "Total Scans",
+                        value: <span className="font-semibold">{folder.totalScans}</span>,
+                      },
+                      {
+                        label: "Created Date",
+                        value: (
+                          <span>
+                            {new Date(folder.createdAt).toLocaleDateString(undefined, {
+                              year: "numeric",
+                              month: "short",
+                              day: "numeric",
+                            })}
+                          </span>
+                        ),
+                      },
+                      {
+                        label: "Actions",
+                        value: (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenFolder(folder.name)}
+                              className="inline-flex h-8 items-center gap-1 rounded-lg bg-purple-600 px-3 text-xs font-semibold text-white cursor-pointer"
+                            >
+                              Open <ArrowRight size={13} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditValues({ name: folder.name, id: folder.id });
+                                setOpen(true);
+                              }}
+                              title="Rename folder"
+                              className={clsx(
+                                "flex h-8 w-8 items-center justify-center rounded-lg border cursor-pointer",
+                                isLight
+                                  ? "border-slate-200 bg-white text-slate-700"
+                                  : "border-purple-500/20 bg-[#120a2a] text-purple-300",
+                              )}
+                            >
+                              <Edit2 size={13} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFolderToDelete(folder)}
+                              title="Delete folder"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-500/25 bg-[#120a2a] text-rose-400 cursor-pointer"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        ),
+                      },
+                    ]}
+                  />
+                );
+              })}
+            </div>
+
+            <div className="hidden md:block overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md shadow-xl shadow-black/40">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full min-w-[600px] text-left text-xs">
                 <thead>
                   <tr className="border-b border-purple-500/15 bg-purple-950/40 text-[11px] font-semibold uppercase tracking-wider text-purple-200/70">
                     <th className="px-5 py-3.5">Folder Name</th>
@@ -492,6 +589,7 @@ export function FoldersPage({ userId }: { userId?: string }) {
               </table>
             </div>
           </div>
+          </>
         )}
 
         {/* ================= CREATE / EDIT DIALOG ================= */}

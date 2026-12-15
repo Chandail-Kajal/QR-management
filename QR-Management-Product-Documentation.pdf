@@ -1,0 +1,220 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 7 0 R 8 0 R 9 0 R] /Count 4 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 10 0 R >>
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 11 0 R >>
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 12 0 R >>
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 13 0 R >>
+endobj
+10 0 obj
+<< /Length 2737 >>
+stream
+0.34 0.14 0.80 rg
+0 752 595 90 re f
+0.48 0.24 0.92 rg
+0 748 595 4 re f
+BT 1 1 1 rg /F2 20 Tf 48 802 Td
+(QR MANAGEMENT - SMART QR SAAS) Tj
+/F1 11 Tf 0 -22 Td
+(Product Architecture, Workflow & Complete Working Documentation) Tj ET
+0.94 0.92 0.99 rg 48 708 499 22 re f
+0.34 0.14 0.80 rg 48 708 4 22 re f
+BT 0.15 0.08 0.35 rg /F2 12 Tf 60 715 Td
+(1. PRODUCT OVERVIEW) Tj
+0.15 0.18 0.25 rg /F1 9.5 Tf -12 -24 Td 14 TL
+(Smart QR is a full-stack SaaS platform for creating, managing, and tracking dynamic QR codes.) Tj T*
+(Unlike static QR codes, every QR encodes a short token URL /r/<token> routed through the server.) Tj T*
+(Owners can update destinations, toggle status, set scan caps, and view live scan analytics.) Tj T*
+(Super Admins manage users, billing, and dynamic subscription plans without changing code.) Tj ET
+0.94 0.92 0.99 rg 48 596 499 22 re f
+0.34 0.14 0.80 rg 48 596 4 22 re f
+BT 0.15 0.08 0.35 rg /F2 12 Tf 60 603 Td
+(2. SYSTEM ARCHITECTURE & TECHNOLOGY STACK) Tj
+0.15 0.18 0.25 rg /F1 9.5 Tf -12 -24 Td 14 TL
+/F2 9.5 Tf (Frontend App \(Next.js 16 + React 19 + TypeScript\):) Tj /F1 9.5 Tf T*
+(  - Tailwind CSS v4 UI with Light/Dark themes and role-based App Router pages.) Tj T*
+(  - Zustand persisted store \(qr-auth\), TanStack React Query, React Hook Form, Recharts.) Tj T*
+/F2 9.5 Tf (Backend API \(Express 5 + TypeScript\):) Tj /F1 9.5 Tf T*
+(  - REST API under /api/v1 with Zod schema validation, JWT auth, and bcrypt hashing.) Tj T*
+(  - Parses scan devices via ua-parser-js, enriches location via GEO_API, emails via SMTP.) Tj T*
+/F2 9.5 Tf (Database \(MySQL + Prisma ORM\):) Tj /F1 9.5 Tf T*
+(  - Core: User, Folder, Campaign, QR, QRScan, QRDesign, File.) Tj T*
+(  - SaaS: SubscriptionPlan, FeaturePermission, PlanFeature, Subscription, Payment, UsageRecord.) Tj ET
+0.94 0.92 0.99 rg 48 420 499 22 re f
+0.34 0.14 0.80 rg 48 420 4 22 re f
+BT 0.15 0.08 0.35 rg /F2 12 Tf 60 427 Td
+(3. ROLES, AUTHENTICATION & PASSWORD RESET) Tj
+0.15 0.18 0.25 rg /F1 9.5 Tf -12 -24 Td 14 TL
+(- Roles: ADMIN has full system & plan control; USER manages QRs within plan limits.) Tj T*
+(- Signup: Creates account, hashes password with bcrypt, and assigns the default Free plan.) Tj T*
+(- Login & Refresh: Returns JWT accessToken + HTTP-only refreshToken cookie; auto-refreshes.) Tj T*
+(- Multi-Host Support: Frontend Axios interceptor routes forwarded/tunnel hosts to /api/v1.) Tj T*
+(- In-Page Forgot Password: Users reset passwords directly on /login via 30-min reset JWT.) Tj T*
+(- Mail Dispatch: Backend sends reset emails via Nodemailer using kajalekarigar@gmail.com.) Tj ET
+0.82 0.84 0.90 RG 0.7 w 48 54 m 547 54 l S
+BT 0.45 0.48 0.56 rg /F1 8.5 Tf 48 38 Td
+(Smart QR - Product Working Guide) Tj 440 0 Td (Page 1 of 4) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Length 2607 >>
+stream
+0.34 0.14 0.80 rg 0 778 595 64 re f
+0.48 0.24 0.92 rg 0 774 595 4 re f
+BT 1 1 1 rg /F2 15 Tf 48 806 Td
+(QR CODE LIFECYCLE, 17 FORMATS & SCAN TRACKING) Tj
+/F1 9.5 Tf 0 -18 Td (How QR codes are organized, validated, downloaded, and resolved on scan) Tj ET
+0.94 0.92 0.99 rg 48 730 499 22 re f
+0.34 0.14 0.80 rg 48 730 4 22 re f
+BT 0.15 0.08 0.35 rg /F2 12 Tf 60 737 Td
+(4. 17 SUPPORTED QR CODE FORMATS) Tj
+0.15 0.18 0.25 rg /F1 9.5 Tf -12 -24 Td 14 TL
+(- Core & Utility: URL \(website\), TEXT \(plain text\), EMAIL \(mailto\), PHONE \(tel\), SMS, FILE.) Tj T*
+(- Business & WiFi: VCARD \(contact card\), WIFI \(auto-connect\), GOOGLE_REVIEW \(review link\).) Tj T*
+(- Social Channels: WHATSAPP, INSTAGRAM, FACEBOOK, LINKEDIN, X, YOUTUBE, TIKTOK, SOCIAL.) Tj ET
+0.94 0.92 0.99 rg 48 636 499 22 re f
+0.34 0.14 0.80 rg 48 636 4 22 re f
+BT 0.15 0.08 0.35 rg /F2 12 Tf 60 643 Td
+(5. QR CREATION, FOLDERS & DOWNLOADS) Tj
+0.15 0.18 0.25 rg /F1 9.5 Tf -12 -24 Td 14 TL
+(- Folders: Users group QR codes into Folders \(/admin/folders\) and manage all QRs in /admin/qr-codes.) Tj T*
+(- Creation Wizard: Supports single creation \(POST /api/v1/qrs\) and batch mode \(POST /api/v1/qrs/bulk\).) Tj T*
+(- Server Plan Checks: Validates QR quota, folder QR cap, allowed QRType, design, password & expiry.) Tj T*
+(- Preview & Downloads: Generates scannable QR for /r/<token> with PNG and SVG export options.) Tj ET
+0.94 0.92 0.99 rg 48 516 499 22 re f
+0.34 0.14 0.80 rg 48 516 4 22 re f
+BT 0.15 0.08 0.35 rg /F2 12 Tf 60 523 Td
+(6. HOW QR SCANNING & TRACKING WORKS) Tj
+0.15 0.18 0.25 rg /F1 9.5 Tf -12 -24 Td 14 TL
+(Step 1 - Scan Trigger: Scanning the QR opens /r/<token>, calling GET /api/v1/public/qr/<token>.) Tj T*
+(Step 2 - Validation: Backend verifies QR is active, non-deleted, not expired, and owner plan active.) Tj T*
+(Step 3 - Atomic Quota Check: Inside a Prisma transaction, atomic updates guard per-QR & monthly limits.) Tj T*
+(  - Concurrent scans cannot bypass maxTotalScans stored per billing month in UsageRecord.) Tj T*
+(Step 4 - Limit Policy: If monthly scans hit the cap, LIMIT_PAGE/BLOCK returns HTTP 429; REDIRECT_ONLY) Tj T*
+(  redirects to destination without logging analytics so printed QR links do not silently break.) Tj T*
+(Step 5 - Analytics & Render: Logs QRScan \(IP, device, browser, OS, referer\), renders or redirects) Tj T*
+(  \(REDIRECT, VCARD, WIFI, or SOCIAL\), then enriches city & country asynchronously via GEO_API.) Tj ET
+0.82 0.84 0.90 RG 0.7 w 48 54 m 547 54 l S
+BT 0.45 0.48 0.56 rg /F1 8.5 Tf 48 38 Td
+(Smart QR - Product Working Guide) Tj 440 0 Td (Page 2 of 4) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Length 2075 >>
+stream
+0.34 0.14 0.80 rg 0 778 595 64 re f
+0.48 0.24 0.92 rg 0 774 595 4 re f
+BT 1 1 1 rg /F2 15 Tf 48 806 Td
+(ANALYTICS DASHBOARDS & ADMIN PORTAL) Tj
+/F1 9.5 Tf 0 -18 Td (Real-time performance metrics, CSV exports, user oversight, and billing tools) Tj ET
+0.94 0.92 0.99 rg 48 730 499 22 re f
+0.34 0.14 0.80 rg 48 730 4 22 re f
+BT 0.15 0.08 0.35 rg /F2 12 Tf 60 737 Td
+(7. WORKSPACE & PER-QR ANALYTICS) Tj
+0.15 0.18 0.25 rg /F1 9.5 Tf -12 -24 Td 14 TL
+(- Workspace Dashboard \(/admin/dashboard\): Total Scans, 30-day growth %, Active QRs, Unique Visitors,) Tj T*
+(  Top Performing QR, 30-day Scan Volume chart, Device Split, Location Split, and Format Breakdown.) Tj T*
+(- Per-QR Analytics \(GET /api/v1/analytics/:qrId\): Scan trend, Morning/Afternoon/Evening/Night) Tj T*
+(  buckets, Browsers, Devices, Operating Systems, Languages, Referrers, and City/Country counts.) Tj T*
+(- Plan Gating: BASIC_ANALYTICS gates overview; ADVANCED_ANALYTICS gates Device/Geo/Browser/OS;) Tj T*
+(  analyticsHistoryDays caps lookback days; EXPORT_REPORTS unlocks CSV downloads via /export.) Tj ET
+0.94 0.92 0.99 rg 48 534 499 22 re f
+0.34 0.14 0.80 rg 48 534 4 22 re f
+BT 0.15 0.08 0.35 rg /F2 12 Tf 60 541 Td
+(8. ADMIN PORTAL MODULES \(ADMIN ROLE\)) Tj
+0.15 0.18 0.25 rg /F1 9.5 Tf -12 -24 Td 14 TL
+(/admin/users: Create, update, deactivate/delete users, reset passwords, and view user folders/QRs.) Tj T*
+(/admin/billing: View all users' plans, QR type breakdown \(URL/vCard/Social/File\), revenue, expiry) Tj T*
+(  status \(ACTIVE/EXPIRING_SOON/EXPIRED\), and manually assign plans via POST /billing/assign-plan.) Tj T*
+(/admin/settings: Monitors expiring subscriptions, scan-limit alerts, and 1m/3m/6m/12m scan totals.) Tj T*
+(/admin/sub-plans: Super Admin plan builder, overview stats, active toggles, and archive-safe delete.) Tj T*
+(Theme & Icons: Sidebar & pages support seamless Light/Dark switching with high-contrast icons.) Tj ET
+0.82 0.84 0.90 RG 0.7 w 48 54 m 547 54 l S
+BT 0.45 0.48 0.56 rg /F1 8.5 Tf 48 38 Td
+(Smart QR - Product Working Guide) Tj 440 0 Td (Page 3 of 4) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Length 2649 >>
+stream
+0.34 0.14 0.80 rg 0 778 595 64 re f
+0.48 0.24 0.92 rg 0 774 595 4 re f
+BT 1 1 1 rg /F2 15 Tf 48 806 Td
+(SAAS PLANS, PERMISSIONS & PAYU INTEGRATION) Tj
+/F1 9.5 Tf 0 -18 Td (Database-driven plan limits, feature enforcement, PayU checkout, and verification) Tj ET
+0.94 0.92 0.99 rg 48 730 499 22 re f
+0.34 0.14 0.80 rg 48 730 4 22 re f
+BT 0.15 0.08 0.35 rg /F2 12 Tf 60 737 Td
+(9. DYNAMIC PLANS & FEATURE PERMISSION ENGINE) Tj
+0.15 0.18 0.25 rg /F1 9.5 Tf -12 -24 Td 14 TL
+(- Admin Configuration: Price, Currency \(INR/USD/EUR/JPY\), Billing Cycle, Numeric Quotas, QR Types,) Tj T*
+(  Deactivated/Deleted QR counting rules, scanLimitPolicy, and 10 synced PlanFeature toggles.) Tj T*
+(- Backend Enforcement: Reusable middlewares checkSubscriptionStatus\(\), checkFeatureAccess\(\), and) Tj T*
+(  checkPlanLimit\(\) validate every operation on the server so frontend locks cannot be bypassed.) Tj T*
+(- Auto-Expiry & Lifecycle: Expired subscriptions auto-transition to EXPIRED with history audit logs.) Tj ET
+0.94 0.92 0.99 rg 48 594 499 22 re f
+0.34 0.14 0.80 rg 48 594 4 22 re f
+BT 0.15 0.08 0.35 rg /F2 12 Tf 60 601 Td
+(10. PUBLIC PRICING & USER SUBSCRIPTION PORTAL) Tj
+0.15 0.18 0.25 rg /F1 9.5 Tf -12 -24 Td 14 TL
+(- Dynamic Pricing Page \(/pricing\): Fetches live active plans via GET /api/v1/sub-plans/public.) Tj T*
+(- User Subscription Dashboard \(/admin/subscription\): Shows current plan, start/expiry dates, progress) Tj T*
+(  bars for QR codes, monthly scans & folders, Upgrade/Renew/Cancel buttons, and payment history.) Tj ET
+0.94 0.92 0.99 rg 48 486 499 22 re f
+0.34 0.14 0.80 rg 48 486 4 22 re f
+BT 0.15 0.08 0.35 rg /F2 12 Tf 60 493 Td
+(11. PAYU PAYMENT GATEWAY & VERIFICATION FLOW) Tj
+0.15 0.18 0.25 rg /F1 9.5 Tf -12 -24 Td 14 TL
+(1. User selects a Pro plan and clicks Upgrade/Renew -> POST /api/v1/subscriptions/initiate-payment.) Tj T*
+(2. Backend reads price from MySQL, creates PENDING Payment, and signs SHA-512 hash using Server Salt.) Tj T*
+(3. PayU credentials never leave backend; without keys, a signed Test Sandbox Simulator runs safely.) Tj T*
+(4. User completes PayU Checkout \(test.payu.in or secure.payu.in\); PayU posts callback/webhook.) Tj T*
+(5. Backend verifies reverse SHA-512 hash, matches amount & txnid, and confirms via verify_payment.) Tj T*
+(6. Only on verified success: atomically marks Payment COMPLETED, activates Subscription, logs History.) Tj T*
+(7. Idempotency guards prevent duplicate callbacks/webhooks from double-activating or tampering.) Tj ET
+0.82 0.84 0.90 RG 0.7 w 48 54 m 547 54 l S
+BT 0.45 0.48 0.56 rg /F1 8.5 Tf 48 38 Td
+(Smart QR - Product Working Guide) Tj 440 0 Td (Page 4 of 4) Tj ET
+endstream
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000133 00000 n 
+0000000229 00000 n 
+0000000330 00000 n 
+0000000424 00000 n 
+0000000571 00000 n 
+0000000718 00000 n 
+0000000865 00000 n 
+0000001012 00000 n 
+0000003801 00000 n 
+0000006460 00000 n 
+0000008587 00000 n 
+trailer
+<< /Size 14 /Root 1 0 R >>
+startxref
+11288
+%%EOF

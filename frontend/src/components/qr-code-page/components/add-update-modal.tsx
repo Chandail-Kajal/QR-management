@@ -10,7 +10,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  UploadIcon as UploadCircle,
+  // UploadIcon as UploadCircle,
   LinkIcon,
   Contact,
   Mail,
@@ -54,7 +54,8 @@ import { createQRSchema } from "./validations";
 import { QRType, TCreateQRDTO } from "@/types";
 import { StepperHeader } from "./stepper";
 import { usePlanQrTypes } from "@/hooks/use-plan-limits";
-import { useAuthStore } from "@/stores/auth.store";
+// import { useAuthStore } from "@/stores/auth.store";
+import { toast } from "sonner";
 
 interface QRDialogProps {
   open: boolean;
@@ -207,17 +208,22 @@ export function QrModalForm({
   folderSearchLoading,
 }: QRDialogProps) {
   const ALLOWED_QR_TYPES = usePlanQrTypes();
-  const sub = useAuthStore((s) => s.subscription);
-  const isDesignAllowed = sub?.allowCustomDesign;
-  const lastStep = isDesignAllowed ? 2 : 1;
+  // QR Customization stage commented out to enforce 2-stage QR creation (Choose Type -> Configure Content)
+  // const sub = useAuthStore((s) => s.subscription);
+  // const isDesignAllowed = sub?.allowCustomDesign;
+  // const lastStep = isDesignAllowed ? 2 : 1;
+  const lastStep = 1;
 
   const [step, setStep] = useState<number>(0);
 
   const [selectedFolder, setSelectedFolder] = useState<string>("Demo");
-  const [qrColor, setQrColor] = useState<string>("#1E1756");
-  const [bgColor, setBgColor] = useState<string>("#FFFFFF");
-  const [dotStyle, setDotStyle] = useState<string>("Square");
-  const [exportSize, setExportSize] = useState<string>("600px");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const AUTO_COMPRESS_THRESHOLD_BYTES = 10 * 1024 * 1024;
+  const MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024;
+  // const [qrColor, setQrColor] = useState<string>("#1E1756");
+  // const [bgColor, setBgColor] = useState<string>("#FFFFFF");
+  // const [dotStyle, setDotStyle] = useState<string>("Square");
+  // const [exportSize, setExportSize] = useState<string>("600px");
 
   const {
     register,
@@ -225,7 +231,7 @@ export function QrModalForm({
     reset,
     watch,
     setValue,
-    trigger,
+    // trigger,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(createQRSchema),
@@ -241,10 +247,15 @@ export function QrModalForm({
   });
 
   const type = watch("type");
+  const contentErrors = (errors.content ?? {}) as Record<string, { message?: string }>;
 
   useEffect(() => {
+    setSelectedFile(null);
     if (initialData) {
-      reset(initialData);
+      reset({
+        ...initialData,
+        status: initialData.isActive === false ? "PAUSED" : "ACTIVE",
+      });
     } else {
       reset({
         name: "",
@@ -258,6 +269,7 @@ export function QrModalForm({
   }, [initialData, open, reset]);
 
   const onTypeChange = (value: QRType) => {
+    setSelectedFile(null);
     setValue("type", value);
     switch (value) {
       case "URL":
@@ -290,7 +302,7 @@ export function QrModalForm({
         setValue("content", { phone: "", message: "" });
         break;
       case "FILE":
-        setValue("content", { fileId: null, fileName: "" });
+        setValue("content", { url: "", fileName: "", fileId: null });
         break;
       case "GOOGLE_REVIEW":
         setValue("content", { placeId: "", reviewUrl: "" });
@@ -323,12 +335,54 @@ export function QrModalForm({
     }
   };
 
+  const handleValidSubmit = (formValues: any) => {
+    const content = { ...(formValues.content || {}) };
+    delete content.hasPendingUpload;
+
+    // Auto-build Google Review URL from Place ID if user only supplied Place ID
+    if (formValues.type === "GOOGLE_REVIEW" && !content.reviewUrl && content.placeId) {
+      content.reviewUrl = `https://search.google.com/local/writereview?placeid=${encodeURIComponent(
+        String(content.placeId).trim(),
+      )}`;
+    }
+
+    const folderId =
+      initialData?.folderId ??
+      (showFolderOptions && selectedFolder && !isNaN(Number(selectedFolder))
+        ? Number(selectedFolder)
+        : undefined);
+
+    const payload: TCreateQRDTO = {
+      name: formValues.name,
+      type: formValues.type,
+      content,
+      scanLimit: formValues.scanLimit ?? null,
+      isActive: formValues.status !== "PAUSED",
+      ...(folderId ? { folderId } : {}),
+      ...(formValues.type === "FILE" && selectedFile ? { file: selectedFile } : {}),
+    };
+
+    onSubmit(payload);
+  };
+
+  const handleInvalidSubmit = (formErrors: any) => {
+    const firstContentErr =
+      formErrors?.content &&
+      Object.values(formErrors.content).find((e: any) => e?.message);
+    const msg =
+      formErrors?.name?.message ||
+      (firstContentErr as any)?.message ||
+      "Please fill in all required fields correctly.";
+    toast.error(msg);
+  };
+
   const handleNextStep = async () => {
     if (step === 0) {
       setStep(1);
       return;
     }
 
+    /* Customization step commented out for 2-stage creation flow
     if (step === 1) {
       const isValid = await trigger(["name", "content"]);
 
@@ -337,9 +391,10 @@ export function QrModalForm({
       if (isDesignAllowed) {
         setStep(2);
       } else {
-        handleSubmit((data) => onSubmit(data as unknown as TCreateQRDTO))();
+        handleSubmit(handleValidSubmit, handleInvalidSubmit)();
       }
     }
+    */
   };
 
   const handlePrevStep = () => {
@@ -348,8 +403,8 @@ export function QrModalForm({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border border-black/10 bg-white p-0 shadow-2xl md:max-w-3xl sm:min-h-[70vh] overflow-hidden rounded-xl flex flex-col gap-0">
-        <DialogHeader className="space-y-1 px-6 py-4 border-b border-gray-100 bg-white">
+      <DialogContent className="border border-black/10 bg-white p-0 shadow-2xl md:max-w-3xl max-h-[92dvh] sm:min-h-[70vh] overflow-hidden rounded-xl flex flex-col gap-0">
+        <DialogHeader className="space-y-1 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-gray-100 bg-white shrink-0">
           <DialogTitle className="text-gray-900 flex items-center gap-2 text-lg font-semibold">
             <QrCode className="text-indigo-600 h-5 w-5" />
             {mode === "create"
@@ -363,19 +418,19 @@ export function QrModalForm({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="w-full bg-accent/10 flex items-center justify-center py-4">
+        <div className="w-full bg-accent/10 flex items-center justify-center px-3 sm:px-6 py-3 sm:py-4 overflow-x-auto shrink-0">
           <StepperHeader
             currentStep={step}
             onStepChange={(targetStep) => setStep(targetStep)}
             steps={[
               { title: "Choose Type" },
               { title: "Configure Content" },
-              ...(isDesignAllowed ? [{ title: "Customize Design" }] : []),
+              // ...(isDesignAllowed ? [{ title: "Customize Design" }] : []),
             ]}
           />
         </div>
 
-        <div className="w-full px-6 py-5 flex-1 overflow-y-auto bg-white">
+        <div className="w-full px-4 sm:px-6 py-4 sm:py-5 flex-1 min-h-0 overflow-y-auto bg-white">
           {step === 0 && (
             <div className="space-y-5 animate-in fade-in-50 duration-150">
               <div>
@@ -490,6 +545,11 @@ export function QrModalForm({
                       className="h-10 border-gray-200 rounded-lg"
                       {...register("content.url")}
                     />
+                    {contentErrors?.url?.message && (
+                      <p className="text-rose-600 text-xs mt-0.5">
+                        {contentErrors.url.message}
+                      </p>
+                    )}
                     <span className="text-3xs text-gray-400 mt-0.5">
                       Destination target pathway metadata must validate using
                       standard security protocols TLS/HTTPS patterns.
@@ -508,6 +568,11 @@ export function QrModalForm({
                         className="h-10 border-gray-200 rounded-lg"
                         {...register("content.email")}
                       />
+                      {contentErrors?.email?.message && (
+                        <p className="text-rose-600 text-xs mt-0.5">
+                          {contentErrors.email.message}
+                        </p>
+                      )}
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div className="flex flex-col gap-1.5">
@@ -546,6 +611,11 @@ export function QrModalForm({
                           className="h-10 border-gray-200 rounded-lg"
                           {...register("content.ssid")}
                         />
+                        {contentErrors?.ssid?.message && (
+                          <p className="text-rose-600 text-xs mt-0.5">
+                            {contentErrors.ssid.message}
+                          </p>
+                        )}
                       </div>
                       <div className="flex flex-col gap-1.5 md:col-span-1">
                         <label className="text-xs font-semibold text-gray-700 tracking-wide">
@@ -563,7 +633,7 @@ export function QrModalForm({
                           Cipher Protection
                         </label>
                         <Select
-                          defaultValue="WPA2"
+                          value={watch("content.encryption") || "WPA2"}
                           onValueChange={(v) =>
                             setValue("content.encryption", v)
                           }
@@ -587,7 +657,7 @@ export function QrModalForm({
 
                 {type === "VCARD" && (
                   <div className="flex flex-col gap-3 md:col-span-2">
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="flex flex-col gap-1.5">
                         <label className="text-xs font-semibold text-gray-700">
                           Given Name *
@@ -597,6 +667,11 @@ export function QrModalForm({
                           className="h-10 border-gray-200 rounded-lg"
                           {...register("content.firstName")}
                         />
+                        {contentErrors?.firstName?.message && (
+                          <p className="text-rose-600 text-xs mt-0.5">
+                            {contentErrors.firstName.message}
+                          </p>
+                        )}
                       </div>
                       <div className="flex flex-col gap-1.5">
                         <label className="text-xs font-semibold text-gray-700">
@@ -609,7 +684,7 @@ export function QrModalForm({
                         />
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="flex flex-col gap-1.5">
                         <label className="text-xs font-semibold text-gray-700">
                           Mobile Contact Vector
@@ -647,6 +722,11 @@ export function QrModalForm({
                         className="h-10 border-gray-200 rounded-lg"
                         {...register("content.phone")}
                       />
+                      {contentErrors?.phone?.message && (
+                        <p className="text-rose-600 text-xs mt-0.5">
+                          {contentErrors.phone.message}
+                        </p>
+                      )}
                     </div>
                     {type !== "PHONE" && (
                       <div className="flex flex-col gap-1.5">
@@ -673,6 +753,87 @@ export function QrModalForm({
                       className="h-10 border-gray-200 rounded-lg"
                       {...register("content.text")}
                     />
+                    {contentErrors?.text?.message && (
+                      <p className="text-rose-600 text-xs mt-0.5">
+                        {contentErrors.text.message}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {type === "FILE" && (
+                  <div className="flex flex-col gap-3 md:col-span-2">
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-semibold text-gray-700 tracking-wide">
+                        Upload File (Max 15MB) *
+                      </label>
+                      <label className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/25 px-4 py-5 text-center transition hover:border-indigo-400 hover:bg-indigo-50/45 cursor-pointer">
+                        <FileIcon className="h-6 w-6 text-indigo-600" />
+                        <span className="text-xs font-semibold text-gray-800">
+                          {selectedFile
+                            ? selectedFile.name
+                            : watch("content.originalName") || watch("content.fileName")
+                              ? `Current file: ${watch("content.originalName") || watch("content.fileName")}`
+                              : "Click to choose a file from your device"}
+                        </span>
+                        <span className="text-3xs text-gray-500">
+                          {selectedFile
+                            ? selectedFile.size > AUTO_COMPRESS_THRESHOLD_BYTES
+                              ? `${(selectedFile.size / (1024 * 1024)).toFixed(2)} MB selected (will be automatically compressed)`
+                              : `${(selectedFile.size / (1024 * 1024)).toFixed(2)} MB selected`
+                            : "PDF, images, docs, audio, video, or archives up to 15 MB (10–15 MB auto-compressed)"}
+                        </span>
+                        <input
+                          type="file"
+                          className="sr-only"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0] ?? null;
+                            if (!file) return;
+                            if (file.size > MAX_FILE_SIZE_BYTES) {
+                              toast.error("File size exceeds the 15MB upload limit.");
+                              e.target.value = "";
+                              return;
+                            }
+                            setSelectedFile(file);
+                            setValue("content.hasPendingUpload", true, {
+                              shouldValidate: true,
+                            });
+                            if (!watch("content.fileName")) {
+                              setValue("content.fileName", file.name);
+                            }
+                          }}
+                        />
+                      </label>
+                      {selectedFile && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedFile(null);
+                            setValue("content.hasPendingUpload", false, {
+                              shouldValidate: true,
+                            });
+                          }}
+                          className="self-start text-xs font-medium text-rose-600 hover:underline cursor-pointer"
+                        >
+                          Remove selected file
+                        </button>
+                      )}
+                      {contentErrors?.url?.message && (
+                        <p className="text-rose-600 text-xs mt-0.5">
+                          {contentErrors.url.message}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-semibold text-gray-700 tracking-wide">
+                        File Display Label (Optional)
+                      </label>
+                      <Input
+                        placeholder="Product Brochure PDF"
+                        className="h-10 border-gray-200 rounded-lg"
+                        {...register("content.fileName")}
+                      />
+                    </div>
                   </div>
                 )}
 
@@ -680,23 +841,31 @@ export function QrModalForm({
                   <div className="flex flex-col gap-3 md:col-span-2">
                     <div className="flex flex-col gap-1.5">
                       <label className="text-xs font-semibold text-gray-700 tracking-wide">
-                        Google Place ID *
+                        Google Place ID
                       </label>
                       <Input
-                        placeholder="ChIJ..."
+                        placeholder="ChIJ... (or fill Review URL below)"
                         className="h-10 border-gray-200 rounded-lg"
                         {...register("content.placeId")}
                       />
                     </div>
                     <div className="flex flex-col gap-1.5">
                       <label className="text-xs font-semibold text-gray-700 tracking-wide">
-                        Review URL *
+                        Google Review URL *
                       </label>
                       <Input
                         placeholder="https://search.google.com/local/writereview?placeid=..."
                         className="h-10 border-gray-200 rounded-lg"
                         {...register("content.reviewUrl")}
                       />
+                      {contentErrors?.reviewUrl?.message && (
+                        <p className="text-rose-600 text-xs mt-0.5">
+                          {contentErrors.reviewUrl.message}
+                        </p>
+                      )}
+                      <span className="text-3xs text-gray-400">
+                        Provide a Google Review URL or a Place ID (auto-builds the Google review link).
+                      </span>
                     </div>
                   </div>
                 )}
@@ -755,6 +924,11 @@ export function QrModalForm({
                         className="h-10 border-gray-200 rounded-lg"
                         {...register("content.url")}
                       />
+                      {contentErrors?.url?.message && (
+                        <p className="text-rose-600 text-xs mt-0.5">
+                          {contentErrors.url.message}
+                        </p>
+                      )}
                     </div>
                   </div>
                 )}
@@ -809,6 +983,11 @@ export function QrModalForm({
                         className="h-10 border-gray-200 rounded-lg"
                         {...register("content.url")}
                       />
+                      {contentErrors?.url?.message && (
+                        <p className="text-rose-600 text-xs mt-0.5">
+                          {contentErrors.url.message}
+                        </p>
+                      )}
                     </div>
                   </div>
                 )}
@@ -836,7 +1015,7 @@ export function QrModalForm({
                     Fallback Routing Rule Redirect Status
                   </label>
                   <Select
-                    defaultValue="ACTIVE"
+                    value={watch("status") || "ACTIVE"}
                     onValueChange={(v: any) => setValue("status", v)}
                   >
                     <SelectTrigger className="h-10 border-gray-200 rounded-lg">
@@ -856,6 +1035,7 @@ export function QrModalForm({
             </div>
           )}
 
+          {/* Step 2 (Stage 3): Customization commented out per 2-stage QR creation flow
           {step === 2 && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in-50 duration-150">
               <div className="space-y-4">
@@ -959,7 +1139,6 @@ export function QrModalForm({
                 </div>
               </div>
 
-              {/* Right Column Real-time Live Render Preview Panel */}
               <div className="flex flex-col">
                 <h4 className="text-2xs font-bold tracking-wider text-gray-400 uppercase mb-2">
                   Live Raster Viewport
@@ -1003,14 +1182,13 @@ export function QrModalForm({
               </div>
             </div>
           )}
+          */}
         </div>
 
         <form
-          onSubmit={handleSubmit((data) =>
-            onSubmit(data as unknown as TCreateQRDTO),
-          )}
+          onSubmit={handleSubmit(handleValidSubmit, handleInvalidSubmit)}
         >
-          <DialogFooter className="px-8 h-20 pb-8 border-t border-gray-100 bg-slate-50 flex items-center justify-between gap-2 sm:justify-between">
+          <DialogFooter className="mx-0 mb-0 px-4 sm:px-6 py-3.5 sm:py-4 h-auto border-t border-gray-100 bg-slate-50 flex flex-row flex-wrap items-center justify-between gap-2 sm:justify-between shrink-0">
             <div className="flex items-center ">
               {step > 0 && (
                 <Button

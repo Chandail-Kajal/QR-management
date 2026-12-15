@@ -92,7 +92,7 @@ export function ScanVolumeCard({ scanVolume }: ScanVolumeCardProps) {
   return (
     <div
       className={clsx(
-        "relative overflow-hidden rounded-2xl border backdrop-blur-md p-6 transition-colors duration-200",
+        "relative overflow-hidden rounded-2xl border backdrop-blur-md p-4 sm:p-6 transition-colors duration-200",
         isLight
           ? "bg-white border-slate-200/90 text-slate-900 shadow-sm hover:border-purple-300"
           : "border-purple-500/20 bg-[#17103a]/75 text-white shadow-xl shadow-purple-950/20 hover:border-purple-500/40",
@@ -216,7 +216,7 @@ export function ScanVolumeCard({ scanVolume }: ScanVolumeCardProps) {
       </div>
 
       {/* Period Summary with Hover Icons and Text */}
-      <div className="grid grid-cols-3 gap-3 mb-5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mb-5">
         <div
           className={clsx(
             "group rounded-xl border px-3.5 py-2.5 transition-all",

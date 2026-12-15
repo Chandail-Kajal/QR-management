@@ -44,6 +44,7 @@ import { useUserById } from "@/hooks/use-users";
 import { useMounted } from "@/hooks/use-mounted";
 import clsx from "clsx";
 import { Switch } from "../ui/switch";
+import { MobileExpandableCard } from "../mobile-expandable-card";
 
 const TYPE_STYLES: Record<string, string> = {
   URL: "bg-purple-500/15 text-purple-300 border-purple-500/25",
@@ -93,9 +94,9 @@ function getContentPreview(qr: TQRDTO) {
     case "WHATSAPP":
       return content.phone;
     case "FILE":
-      return content.fileName;
+      return content.fileName || content.url || "-";
     case "GOOGLE_REVIEW":
-      return content.reviewUrl;
+      return content.reviewUrl || (content.placeId ? `Place ID: ${content.placeId}` : "-");
     case "INSTAGRAM":
     case "FACEBOOK":
     case "LINKEDIN":
@@ -145,6 +146,7 @@ export function QRsPage({
   const [debouncedFolderSearch] = useDebounce(folderSearch, 500);
   const [debouncedSearch] = useDebounce(search, 400);
   const [editValues, setEditValues] = useState<TQRDTO | null>(null);
+  const [expandedMobileQrId, setExpandedMobileQrId] = useState<number | null>(null);
 
   const queryClient = useQueryClient();
   const { user } = useAuthStore();
@@ -345,7 +347,7 @@ export function QRsPage({
   return (
     <div
       className={clsx(
-        "-m-6 min-h-[calc(100%+3rem)] p-6 transition-colors duration-200",
+        "-m-3.5 sm:-m-5 lg:-m-6 min-h-[calc(100%+1.75rem)] sm:min-h-[calc(100%+2.5rem)] lg:min-h-[calc(100%+3rem)] p-3.5 sm:p-5 lg:p-6 transition-colors duration-200",
         isLight
           ? "bg-[#f5f6fc] text-slate-900 selection:bg-purple-500/20"
           : "bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] text-slate-100 selection:bg-purple-500/30 selection:text-purple-200",
@@ -355,7 +357,7 @@ export function QRsPage({
         <Breadcrumbs variant={isLight ? "light" : "dark"} />
 
         {/* ================= HERO HEADER (Rich Dark-Purple Theme) ================= */}
-        <section className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-6">
+        <section className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-4 sm:p-6">
           <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-purple-600/20 blur-3xl" />
           <div className="pointer-events-none absolute -left-20 -bottom-24 h-56 w-56 rounded-full bg-indigo-600/20 blur-3xl" />
 
@@ -727,10 +729,263 @@ export function QRsPage({
             </div>
           </div>
         ) : viewMode === "table" ? (
-          /* ================= ENHANCED INTERACTIVE FULL-WIDTH TABLE ================= */
-          <section className="overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 shadow-2xl shadow-purple-950/25">
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left">
+          /* ================= RESPONSIVE MOBILE EXPANDABLE CARDS + DESKTOP TABLE ================= */
+          <section className="space-y-3 md:space-y-0 md:overflow-hidden md:rounded-2xl md:border md:border-purple-500/20 md:bg-[#17103a]/75 md:shadow-2xl md:shadow-purple-950/25">
+            {/* Mobile Tap-to-Expand Cards (< md) */}
+            <div className="space-y-3 md:hidden">
+              {visibleItems.map((qr) => {
+                const Icon = getQRTypeIcon(qr.type);
+                const scanNum = Number(qr.scanCount || 0);
+                const scanBarPct = Math.max(
+                  4,
+                  Math.round((scanNum / maxScansInView) * 100),
+                );
+                const isCopied = copiedId === qr.id;
+                const isExpanded = expandedMobileQrId === qr.id;
+
+                return (
+                  <MobileExpandableCard
+                    key={qr.id}
+                    expanded={isExpanded}
+                    onToggle={() =>
+                      setExpandedMobileQrId((prev) =>
+                        prev === qr.id ? null : qr.id,
+                      )
+                    }
+                    isLight={isLight}
+                    header={
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={clsx(
+                            "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border",
+                            isLight
+                              ? "bg-slate-100 border-slate-200 text-black"
+                              : getTypeStyle(qr.type),
+                          )}
+                        >
+                          <Icon
+                            className={clsx(
+                              "h-4 w-4",
+                              isLight ? "text-black" : "text-white",
+                            )}
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              className={clsx(
+                                "text-sm font-bold truncate",
+                                isLight ? "text-slate-900" : "text-white",
+                              )}
+                            >
+                              {qr.name}
+                            </span>
+                            <span
+                              className={clsx(
+                                "h-2 w-2 rounded-full shrink-0",
+                                qr.isActive ? "bg-emerald-400" : "bg-rose-400",
+                              )}
+                              title={qr.isActive ? "Active" : "Inactive"}
+                            />
+                          </div>
+                          <div className="mt-0.5 flex items-center gap-2 text-[11px]">
+                            <span
+                              className={clsx(
+                                "rounded border px-1.5 py-0.2 text-[10px] font-semibold uppercase tracking-wider",
+                                getTypeStyle(qr.type),
+                              )}
+                            >
+                              {qr.type.replaceAll("_", " ")}
+                            </span>
+                            <span
+                              className={clsx(
+                                "tabular-nums font-medium",
+                                isLight ? "text-slate-500" : "text-purple-200/70",
+                              )}
+                            >
+                              {scanNum.toLocaleString()} scans
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    }
+                    rows={[
+                      {
+                        label: "Destination",
+                        value: (
+                          <span className="text-xs break-all">
+                            {getContentPreview(qr)}
+                          </span>
+                        ),
+                      },
+                      {
+                        label: "Short Link",
+                        value: (
+                          <button
+                            type="button"
+                            onClick={() => handleCopyShortUrl(qr)}
+                            className={clsx(
+                              "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-mono transition cursor-pointer",
+                              isLight
+                                ? "border-slate-200 bg-slate-50 text-slate-700 hover:border-purple-300"
+                                : "border-purple-900/40 bg-[#18103c] text-purple-200 hover:border-purple-500/40",
+                            )}
+                          >
+                            <span>/r/{qr.token}</span>
+                            {isCopied ? (
+                              <Check className="h-3 w-3 text-emerald-400" />
+                            ) : (
+                              <Copy
+                                className={clsx(
+                                  "h-3 w-3",
+                                  isLight ? "text-black" : "text-white",
+                                )}
+                              />
+                            )}
+                          </button>
+                        ),
+                      },
+                      {
+                        label: "Status",
+                        value: (
+                          <div className="flex items-center gap-2.5 flex-wrap">
+                            <span
+                              className={clsx(
+                                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
+                                qr.isActive
+                                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                                  : "border-rose-500/30 bg-rose-500/10 text-rose-400",
+                              )}
+                            >
+                              <span
+                                className={clsx(
+                                  "h-1.5 w-1.5 rounded-full",
+                                  qr.isActive ? "bg-emerald-400" : "bg-rose-400",
+                                )}
+                              />
+                              {qr.isActive ? "Active" : "Inactive"}
+                            </span>
+                            {isAdmin && (
+                              <Switch
+                                id={`mobile-switch-${qr.id}`}
+                                checked={qr.isActive}
+                                aria-label={`Toggle ${qr.name} status`}
+                                className={clsx(
+                                  "transition-colors",
+                                  qr.isActive
+                                    ? "!bg-emerald-500 data-[state=checked]:!bg-emerald-500"
+                                    : "!bg-[#281c50] data-[state=unchecked]:!bg-[#281c50]",
+                                )}
+                                onCheckedChange={(checked) => {
+                                  statusMutation.mutate({
+                                    id: qr.id,
+                                    isActive: checked,
+                                  });
+                                }}
+                              />
+                            )}
+                          </div>
+                        ),
+                      },
+                      {
+                        label: "Scans",
+                        value: (
+                          <div className="w-full max-w-[160px] space-y-1">
+                            <div className="flex items-baseline justify-between gap-2 tabular-nums">
+                              <span className="font-bold">
+                                {scanNum.toLocaleString()}
+                              </span>
+                              <span
+                                className={clsx(
+                                  "text-[10px]",
+                                  isLight ? "text-slate-500" : "text-purple-300/60",
+                                )}
+                              >
+                                {qr.scanLimit
+                                  ? `/ ${qr.scanLimit.toLocaleString()}`
+                                  : "scans"}
+                              </span>
+                            </div>
+                            <div
+                              className={clsx(
+                                "h-1.5 w-full overflow-hidden rounded-full",
+                                isLight ? "bg-slate-200" : "bg-[#1e1445]",
+                              )}
+                            >
+                              <div
+                                className="h-full rounded-full bg-linear-to-r from-purple-500 via-fuchsia-500 to-indigo-500"
+                                style={{ width: `${scanBarPct}%` }}
+                              />
+                            </div>
+                          </div>
+                        ),
+                      },
+                      {
+                        label: "Created",
+                        value: (
+                          <span>
+                            {new Date(qr.createdAt).toLocaleDateString(
+                              undefined,
+                              {
+                                year: "numeric",
+                                month: "short",
+                                day: "numeric",
+                              },
+                            )}
+                          </span>
+                        ),
+                      },
+                      {
+                        label: "Actions",
+                        value: (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setPreviewQr(qr)}
+                              title="Preview & Download QR"
+                              className={clsx(
+                                "inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-[11px] font-semibold transition cursor-pointer",
+                                isLight
+                                  ? "border-slate-200 bg-white text-black hover:border-purple-300"
+                                  : "border-purple-900/40 bg-[#18103c] text-white hover:border-purple-500/45",
+                              )}
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                              Preview
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => goToAnalytics(qr.id)}
+                              title="View analytics"
+                              className={clsx(
+                                "inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-[11px] font-semibold transition cursor-pointer",
+                                isLight
+                                  ? "border-slate-200 bg-white text-black hover:border-indigo-300"
+                                  : "border-purple-900/40 bg-[#18103c] text-white hover:border-indigo-500/45",
+                              )}
+                            >
+                              <BarChart2 className="h-3.5 w-3.5" />
+                              Stats
+                            </button>
+                            <QRActionsDropdown
+                              qr={qr}
+                              onPreview={setPreviewQr}
+                              onAnalytics={goToAnalytics}
+                              onEdit={onEdit}
+                              onDelete={onDelete}
+                            />
+                          </div>
+                        ),
+                      },
+                    ]}
+                  />
+                );
+              })}
+            </div>
+
+            {/* Desktop Table (md+) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full min-w-[680px] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-purple-900/40 bg-[#160d38]/90 text-[11px] font-semibold uppercase tracking-wider text-purple-200/70">
                     <th className="py-3.5 pl-5 pr-4">
@@ -1002,7 +1257,7 @@ export function QRsPage({
             </div>
 
             {/* Pagination Footer */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-purple-900/35 bg-[#120a2a]/80 px-5 py-3.5 text-xs text-purple-200/60">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-purple-500/20 md:rounded-none md:border-0 md:border-t md:border-purple-900/35 bg-[#120a2a]/80 px-5 py-3.5 text-xs text-purple-200/60">
               <div className="flex items-center gap-2.5">
                 <span>Rows:</span>
                 <div className="inline-flex rounded-lg border border-purple-900/40 bg-[#160d36] p-0.5">
@@ -1281,20 +1536,20 @@ export function QRsPage({
           initialData={
             editValues
               ? {
-                  folderId: folderName ? folder?.id : undefined,
+                  folderId: folderName ? folder?.id : editValues.folderId,
                   name: editValues.name,
                   content: editValues.content,
                   isActive: editValues.isActive,
                   type: editValues.type,
-                  scanLimit: editValues.scanCount || undefined,
+                  scanLimit: editValues.scanLimit ?? null,
                 }
               : undefined
           }
           onSubmit={
-            !folderName
+            !folderName && !editValues?.folderId
               ? () =>
                   toast.info(
-                    "Can not save in edit mode, try to edit from folders instead",
+                    "Open a folder to create or save QR codes.",
                   )
               : mutation.mutate
           }

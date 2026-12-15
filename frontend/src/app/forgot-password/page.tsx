@@ -71,14 +71,14 @@ export default function ForgotPasswordPage() {
     <div
       data-theme={isLight ? "light" : "dark"}
       className={clsx(
-        "relative flex min-h-screen items-center justify-center p-4 transition-colors duration-200",
+        "relative flex min-h-dvh items-center justify-center p-4 pt-16 sm:pt-4 transition-colors duration-200",
         isLight
           ? "bg-[#f5f6fc] text-slate-900 [color-scheme:light]"
           : "bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] text-slate-100 [color-scheme:dark]",
       )}
     >
       {/* Theme toggle in top corner */}
-      <div className="absolute top-5 right-5">
+      <div className="absolute top-4 right-4 sm:top-5 sm:right-5">
         <button
           type="button"
           onClick={toggleTheme}

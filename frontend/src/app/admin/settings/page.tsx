@@ -35,6 +35,7 @@ import { api } from "@/lib/api";
 import { changePassword } from "@/services/auth.service";
 import { BreadcrumbItem, useUIStore } from "@/stores/ui.store";
 import { Breadcrumbs } from "@/components/bread-crumbs";
+import { MobileExpandableCard } from "@/components/mobile-expandable-card";
 import { useMounted } from "@/hooks/use-mounted";
 import clsx from "clsx";
 
@@ -510,6 +511,7 @@ export default function AdminSettingsPage() {
   const [selectedUserForPassword, setSelectedUserForPassword] = useState<ManagedUser | null>(null);
   const [newUserPassword, setNewUserPassword] = useState("");
   const [userActionMessage, setUserActionMessage] = useState<string | null>(null);
+  const [expandedMobileUserId, setExpandedMobileUserId] = useState<number | null>(null);
 
   // System Notifications State
   const [notifications, setNotifications] = useState<SystemNotification[]>([]);
@@ -655,7 +657,7 @@ export default function AdminSettingsPage() {
     return (
       <div
         className={clsx(
-          "-m-6 min-h-[calc(100%+3rem)] p-6 flex items-center justify-center transition-colors duration-200",
+          "-m-3.5 sm:-m-5 lg:-m-6 min-h-[calc(100%+1.75rem)] sm:min-h-[calc(100%+2.5rem)] lg:min-h-[calc(100%+3rem)] p-3.5 sm:p-5 lg:p-6 flex items-center justify-center transition-colors duration-200",
           isLight
             ? "bg-[#f5f6fc] text-slate-900"
             : "bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] text-slate-100",
@@ -687,7 +689,7 @@ export default function AdminSettingsPage() {
     return (
       <div
         className={clsx(
-          "-m-6 min-h-[calc(100%+3rem)] p-6 flex items-center justify-center transition-colors duration-200",
+          "-m-3.5 sm:-m-5 lg:-m-6 min-h-[calc(100%+1.75rem)] sm:min-h-[calc(100%+2.5rem)] lg:min-h-[calc(100%+3rem)] p-3.5 sm:p-5 lg:p-6 flex items-center justify-center transition-colors duration-200",
           isLight
             ? "bg-[#f5f6fc] text-slate-900"
             : "bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] text-slate-100",
@@ -736,7 +738,7 @@ export default function AdminSettingsPage() {
   return (
     <div
       className={clsx(
-        "-m-6 min-h-[calc(100%+3rem)] p-6 transition-colors duration-200",
+        "-m-3.5 sm:-m-5 lg:-m-6 min-h-[calc(100%+1.75rem)] sm:min-h-[calc(100%+2.5rem)] lg:min-h-[calc(100%+3rem)] p-3.5 sm:p-5 lg:p-6 transition-colors duration-200",
         isLight
           ? "bg-[#f5f6fc] text-slate-900 selection:bg-purple-500/20"
           : "bg-linear-to-b from-[#110a28] via-[#0d0822] to-[#090518] text-slate-100 selection:bg-purple-500/30 selection:text-purple-200",
@@ -746,7 +748,7 @@ export default function AdminSettingsPage() {
         <Breadcrumbs variant={isLight ? "light" : "dark"} />
 
         {/* Banner Header */}
-        <section className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-6">
+        <section className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md p-4 sm:p-6">
           <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-purple-600/20 blur-3xl" />
           <div className="pointer-events-none absolute -left-20 -bottom-24 h-56 w-56 rounded-full bg-indigo-600/20 blur-3xl" />
 
@@ -926,8 +928,92 @@ export default function AdminSettingsPage() {
               </div>
             </div>
 
-            {/* USERS TABLE */}
-            <div className="overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md shadow-xl shadow-black/40">
+            {/* MOBILE EXPANDABLE CARDS (< md) */}
+            <div className="space-y-3 md:hidden">
+              {filteredUsers.length === 0 ? (
+                <div className="rounded-2xl border border-purple-500/20 bg-[#17103a]/75 py-10 text-center text-xs text-purple-300/50">
+                  No user accounts match the selected duration or search criteria.
+                </div>
+              ) : (
+                filteredUsers.map((user) => (
+                  <MobileExpandableCard
+                    key={user.id}
+                    expanded={expandedMobileUserId === user.id}
+                    onToggle={() =>
+                      setExpandedMobileUserId((prev) =>
+                        prev === user.id ? null : user.id,
+                      )
+                    }
+                    isLight={isLight}
+                    header={
+                      <div className="flex items-center justify-between gap-2 min-w-0">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-500/30 text-purple-200 flex items-center justify-center text-xs font-bold shrink-0">
+                            {user.name.slice(0, 2).toUpperCase()}
+                          </div>
+                          <div className="min-w-0">
+                            <div className={clsx("font-bold text-sm truncate", isLight ? "text-slate-900" : "text-white")}>
+                              {user.name}
+                            </div>
+                            <div className={clsx("text-[11px] truncate", isLight ? "text-slate-500" : "text-purple-300/60")}>
+                              {user.planName} • {user.totalScans ?? 0} scans
+                            </div>
+                          </div>
+                        </div>
+                        <span
+                          className={clsx(
+                            "text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0",
+                            user.status === "ACTIVE"
+                              ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                              : "bg-rose-500/15 text-rose-300 border-rose-500/30",
+                          )}
+                        >
+                          {user.status}
+                        </span>
+                      </div>
+                    }
+                    rows={[
+                      { label: "Email", value: <span className="break-all">{user.email}</span> },
+                      { label: "Time on Tool", value: <span>{formatTimeOnTool(user.createdAt)}</span> },
+                      { label: "Folders", value: <UserFoldersCell folders={user.folders} /> },
+                      { label: "Scanners", value: <span>{user.qrsCount} QRs</span> },
+                      { label: "Scan Counts", value: <span className="font-bold text-fuchsia-400">{(user.totalScans ?? 0).toLocaleString()}</span> },
+                      { label: "Plan & Status", value: <span>{user.planName} ({user.status})</span> },
+                      {
+                        label: "Actions",
+                        value: (
+                          <div className="flex flex-wrap gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedUserForPassword(user)}
+                              className="px-2.5 py-1.5 bg-[#120a2a] text-purple-200 font-semibold text-xs rounded-lg border border-purple-500/25 inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <KeyRound className="w-3.5 h-3.5 text-amber-400" />
+                              Reset
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleUserStatus(user.id)}
+                              className={clsx(
+                                "px-2.5 py-1.5 font-semibold text-xs rounded-lg inline-flex items-center gap-1 border cursor-pointer",
+                                user.status === "ACTIVE"
+                                  ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
+                                  : "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+                              )}
+                            >
+                              {user.status === "ACTIVE" ? "Deactivate" : "Activate"}
+                            </button>
+                          </div>
+                        ),
+                      },
+                    ]}
+                  />
+                ))
+              )}
+            </div>
+
+            {/* USERS TABLE (md+) */}
+            <div className="hidden md:block overflow-hidden rounded-2xl border border-purple-500/20 bg-[#17103a]/75 backdrop-blur-md shadow-xl shadow-black/40">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[720px] text-xs">
                   <thead>

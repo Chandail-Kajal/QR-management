@@ -71,7 +71,7 @@ export function QRAnalyticsPage(props: Props) {
   }, [qrId, qrData?.name, folderName]);
 
   if (isLoading || !analytics) {
-    return <div className="p-10">Loading...</div>;
+    return <div className="p-6 sm:p-10">Loading...</div>;
   }
 
   const { overview, scanTrend, scanTime } = analytics;
@@ -81,34 +81,34 @@ export function QRAnalyticsPage(props: Props) {
   return (
     <>
       <Breadcrumbs />
-      <div className="mt-4 space-y-6 pb-20">
-        <div className="w-full flex-row">
-          <div className="flex flex-row gap-2">
-            <div className="h-14 w-14 bg-accent/30 rounded-lg flex justify-center items-center">
-              <Icon className="text-text-muted" size={26} />
+      <div className="mt-4 space-y-6 pb-12">
+        <div className="w-full">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="h-12 w-12 sm:h-14 sm:w-14 bg-accent/30 rounded-lg flex justify-center items-center shrink-0">
+              <Icon className="text-text-muted" size={24} />
             </div>
-            <div className="flex flex-col justify-between w-70">
-              <span className="flex flex-row text-sm gap-0 items-center justify-start">
-                {qrData?.type}
+            <div className="flex flex-col justify-between min-w-0 flex-1 gap-1">
+              <span className="flex flex-wrap items-center text-sm font-medium gap-0">
+                <span>{qrData?.type}</span>
                 <Dot />
-                {qrData?.name}
+                <span className="truncate">{qrData?.name}</span>
               </span>
-              <span className="flex flex-row gap-2 text-xs items-center">
+              <span className="flex flex-wrap gap-x-2 gap-y-1 text-xs items-center">
                 <QRStatusBadge status={qrData?.status as QRStatus} />
-                <span className="border-r text-text-muted px-1">
+                <span className="sm:border-r text-text-muted pr-2">
                   {qrData?.type}
                 </span>
-                <span className="border-r px-1 text-text-muted">
+                <span className="sm:border-r pr-2 text-text-muted">
                   {new Date(qrData?.createdAt as string).toLocaleDateString()}
                 </span>
-                <span className="text-nowrap px-1 text-text-muted">
+                <span className="text-nowrap text-text-muted">
                   Token: {qrData?.token}
                 </span>
               </span>
             </div>
           </div>
         </div>
-        <div className="grid gap-4 lg:grid-cols-4">
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
             gradientClasses="from-purple-600 to-pink-400"
             title="Total scans"

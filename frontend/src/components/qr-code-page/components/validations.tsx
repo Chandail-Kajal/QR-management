@@ -1,89 +1,113 @@
 import { QRStatus, QRType } from "@/types";
 import { z } from "zod";
 
+const emptyToUndefined = (val: unknown) => {
+  if (typeof val !== "string") return val;
+  const trimmed = val.trim();
+  return trimmed === "" ? undefined : trimmed;
+};
+
+const normalizeUrlValue = (val: unknown) => {
+  const cleaned = emptyToUndefined(val);
+  if (typeof cleaned !== "string") return cleaned;
+  if (/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(cleaned)) return cleaned;
+  return `https://${cleaned}`;
+};
+
+const requiredUrl = (message: string) =>
+  z.preprocess(normalizeUrlValue, z.string().url(message));
+
+const optionalUrl = (message: string) =>
+  z.preprocess(normalizeUrlValue, z.string().url(message).optional());
+
+const optionalEmail = () =>
+  z.preprocess(emptyToUndefined, z.string().email("Invalid email").optional());
+
 const urlSchema = z.object({
-  url: z.url("Invalid URL"),
+  url: requiredUrl("Valid URL is required"),
 });
 
 const textSchema = z.object({
-  text: z.string().min(1),
+  text: z.string().trim().min(1, "Text content is required"),
 });
 
 const emailSchema = z.object({
-  email: z.email(),
+  email: z.string().trim().email("Valid recipient email is required"),
   subject: z.string().optional(),
   body: z.string().optional(),
 });
 
 const phoneSchema = z.object({
-  phone: z.string().min(1),
+  phone: z.string().trim().min(1, "Phone number is required"),
 });
 
 const smsSchema = z.object({
-  phone: z.string().min(1),
+  phone: z.string().trim().min(1, "Phone number is required"),
   message: z.string().optional(),
 });
 
 const wifiSchema = z.object({
-  ssid: z.string().min(1),
-  password: z.string(),
-  encryption: z.enum(["WPA", "WPA2", "WEP", "NONE"]),
+  ssid: z.string().trim().min(1, "Network SSID is required"),
+  password: z.string().optional().default(""),
+  encryption: z.enum(["WPA", "WPA2", "WEP", "NONE"]).default("WPA2"),
   hidden: z.boolean().optional(),
 });
 
 const vcardSchema = z.object({
-  firstName: z.string().min(1),
+  firstName: z.string().trim().min(1, "First name is required"),
   lastName: z.string().optional(),
-
   company: z.string().optional(),
   title: z.string().optional(),
-
   phone: z.string().optional(),
-  email: z.email().optional(),
-
-  website: z.url().optional(),
+  email: optionalEmail(),
+  website: optionalUrl("Invalid website URL"),
   address: z.string().optional(),
   note: z.string().optional(),
 });
 
 const whatsappSchema = z.object({
-  phone: z.string().min(1, "Phone number is required"),
+  phone: z.string().trim().min(1, "Phone number is required"),
   message: z.string().optional(),
 });
 
-const googleReviewSchema = z.object({
-  placeId: z.string().optional(),
-  reviewUrl: z.string().url("Invalid Google Review URL"),
-});
+const googleReviewSchema = z
+  .object({
+    placeId: z.preprocess(emptyToUndefined, z.string().optional()),
+    reviewUrl: optionalUrl("Invalid Google Review URL"),
+  })
+  .refine((data) => Boolean(data.reviewUrl || data.placeId), {
+    message: "Enter a Google Place ID or Review URL",
+    path: ["reviewUrl"],
+  });
 
 const instagramSchema = z.object({
   username: z.string().optional(),
-  url: z.string().url("Invalid Instagram URL"),
+  url: requiredUrl("Valid Instagram URL is required"),
 });
 
 const facebookSchema = z.object({
   pageName: z.string().optional(),
-  url: z.string().url("Invalid Facebook URL"),
+  url: requiredUrl("Valid Facebook URL is required"),
 });
 
 const linkedinSchema = z.object({
   profileName: z.string().optional(),
-  url: z.string().url("Invalid LinkedIn URL"),
+  url: requiredUrl("Valid LinkedIn URL is required"),
 });
 
 const xSchema = z.object({
   username: z.string().optional(),
-  url: z.string().url("Invalid X URL"),
+  url: requiredUrl("Valid X / Twitter URL is required"),
 });
 
 const youtubeSchema = z.object({
   channelName: z.string().optional(),
-  url: z.string().url("Invalid YouTube URL"),
+  url: requiredUrl("Valid YouTube URL is required"),
 });
 
 const tiktokSchema = z.object({
   username: z.string().optional(),
-  url: z.string().url("Invalid TikTok URL"),
+  url: requiredUrl("Valid TikTok URL is required"),
 });
 
 const socialSchema = z
@@ -91,7 +115,7 @@ const socialSchema = z
     platform: z.string().optional(),
     username: z.string().optional(),
     profileName: z.string().optional(),
-    url: z.string().url("Invalid Profile URL").optional(),
+    url: optionalUrl("Valid Profile URL is required"),
     title: z.string().optional(),
     description: z.string().optional(),
     links: z.record(z.string(), z.string()).optional(),
@@ -107,15 +131,28 @@ const socialSchema = z
     },
   );
 
-const fileSchema = z.object({
-  fileId: z.number().int().positive().optional(),
-  fileName: z.string().optional(),
-  url: z.string().optional(),
-});
+const fileSchema = z
+  .object({
+    fileId: z.number().int().positive().nullable().optional(),
+    fileName: z.preprocess(emptyToUndefined, z.string().optional()),
+    url: z.preprocess(emptyToUndefined, z.string().optional()),
+    storageKey: z.preprocess(emptyToUndefined, z.string().optional()),
+    hasPendingUpload: z.boolean().optional(),
+  })
+  .refine(
+    (data) =>
+      Boolean(
+        data.hasPendingUpload || data.fileId || data.url || data.storageKey,
+      ),
+    {
+      message: "Please select a file to upload (max 15MB)",
+      path: ["url"],
+    },
+  );
 
 export const createQRSchema = z
   .object({
-    name: z.string().min(1).max(100),
+    name: z.string().trim().min(1, "QR name is required").max(100),
 
     type: z.string(),
 

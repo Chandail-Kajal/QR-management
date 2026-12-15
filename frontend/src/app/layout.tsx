@@ -59,7 +59,7 @@ export default function RootLayout({
       </head>
       <body
         suppressHydrationWarning
-        className={`max-h-screen flex flex-col ${urbanist.className}`}
+        className={`min-h-screen flex flex-col overflow-x-hidden ${urbanist.className}`}
       >
         <QueryProvider>
           <ThemeSyncProvider>

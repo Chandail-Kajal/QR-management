@@ -1,6 +1,7 @@
 import express from "express";
 
 import { auth, allowRoles } from "@/middlewares";
+import { cleanupUploadedArtifacts, qrFileUpload } from "@/config/upload";
 
 import {
   createQR,
@@ -37,37 +38,50 @@ qrRouter
     const data = await listQRs({ ...query, userId });
     res.apiResponse(200, null, data.data, data.meta);
   })
-  .post(checkPlanLimit("maxQRCodes"), async (req, res) => {
-    const { userId: uid, ...qr } = createQRSchema.parse(req.body);
-    const userId =
-      req.auth?.userRole === "ADMIN"
-        ? (uid ?? (req.auth?.userId as number))
-        : (req.auth?.userId as number);
+  .post(
+    checkPlanLimit("maxQRCodes"),
+    qrFileUpload.single("file"),
+    async (req, res) => {
+      try {
+        const { userId: uid, ...qr } = createQRSchema.parse(req.body);
+        const userId =
+          req.auth?.userRole === "ADMIN"
+            ? (uid ?? (req.auth?.userId as number))
+            : (req.auth?.userId as number);
 
-    // Validate that the QR type is allowed by the user's subscription plan
-    if (req.auth?.userRole !== "ADMIN" && req.subscription?.plan) {
-      const rawAllowedTypes = req.subscription.plan.allowedQRTypes;
-      let allowedTypes: string[] = [];
+        // Validate that the QR type is allowed by the user's subscription plan
+        if (req.auth?.userRole !== "ADMIN" && req.subscription?.plan) {
+          const rawAllowedTypes = req.subscription.plan.allowedQRTypes;
+          let allowedTypes: string[] = [];
 
-      if (typeof rawAllowedTypes === "string") {
-        try {
-          allowedTypes = JSON.parse(rawAllowedTypes);
-        } catch {
-          allowedTypes = [];
+          if (typeof rawAllowedTypes === "string") {
+            try {
+              allowedTypes = JSON.parse(rawAllowedTypes);
+            } catch {
+              allowedTypes = [];
+            }
+          } else if (Array.isArray(rawAllowedTypes)) {
+            allowedTypes = rawAllowedTypes as string[];
+          }
+
+          if (allowedTypes.length > 0 && !allowedTypes.includes(qr.type)) {
+            cleanupUploadedArtifacts(req.file?.path);
+            res.apiResponse(
+              403,
+              `QR type "${qr.type}" is not allowed on your current plan.`,
+            );
+            return;
+          }
         }
-      } else if (Array.isArray(rawAllowedTypes)) {
-        allowedTypes = rawAllowedTypes as string[];
-      }
 
-      if (allowedTypes.length > 0 && !allowedTypes.includes(qr.type)) {
-        res.apiResponse(403, `QR type "${qr.type}" is not allowed on your current plan.`);
-        return;
+        const newQr = await createQR(qr, userId as number, req.file);
+        res.apiResponse(201, "Qr create successfully", newQr);
+      } catch (err) {
+        cleanupUploadedArtifacts(req.file?.path);
+        throw err;
       }
-    }
-
-    const newQr = await createQR(qr, userId as number);
-    res.apiResponse(201, "Qr create successfully", newQr);
-  });
+    },
+  );
 
 qrRouter.get("/type-counts", allowRoles("ADMIN", "USER"), async (req, res) => {
   const { folderId } = req.query;
@@ -87,11 +101,16 @@ qrRouter
     const qr = await getQR(id);
     res.apiResponse(200, null, qr);
   })
-  .patch(async (req, res) => {
-    const { id } = qrIdSchema.parse(req.params);
-    const qr = updateQRSchema.parse(req.body);
-    const updatedQr = await updateQR(id, qr);
-    res.apiResponse(200, "Qr updated success", updatedQr);
+  .patch(qrFileUpload.single("file"), async (req, res) => {
+    try {
+      const { id } = qrIdSchema.parse(req.params);
+      const qr = updateQRSchema.parse(req.body);
+      const updatedQr = await updateQR(id, qr, req.file);
+      res.apiResponse(200, "Qr updated success", updatedQr);
+    } catch (err) {
+      cleanupUploadedArtifacts(req.file?.path);
+      throw err;
+    }
   })
   .delete(async (req, res) => {
     const { id } = qrIdSchema.parse(req.params);

@@ -11,6 +11,7 @@ import {
   PrismaClientValidationError,
 } from "@/generated/prisma/internal/prismaNamespace";
 import { ZodError } from "zod";
+import { MulterError } from "multer";
 import { APIResponse } from "@/shared/utils";
 
 export const errorHandler = (
@@ -22,6 +23,16 @@ export const errorHandler = (
   let error: any = { ...err };
   let meta: APIResponse<null>["meta"] = null;
   error.message = err.message || "An error occurred";
+
+  // Handle Multer upload errors
+  if (err instanceof MulterError) {
+    error.statusCode = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+    error.message =
+      err.code === "LIMIT_FILE_SIZE"
+        ? "File size exceeds the 15MB upload limit."
+        : err.message;
+    error.isOperational = true;
+  }
 
   // Handle ApiError
   if (err instanceof ApiError) {
@@ -92,12 +103,17 @@ export const errorHandler = (
     error.isOperational = true;
     switch (err.code) {
       // Unique constraint failed
-      case "P2002":
+      case "P2002": {
+        const target = err.meta?.target;
+        const targetLabel = Array.isArray(target)
+          ? target.join(", ")
+          : typeof target === "string"
+            ? target
+            : "unknown";
         error.statusCode = 409;
-        error.message = `Duplicate value for field: ${
-          (err.meta?.target as string[])?.join(", ") || "unknown"
-        }`;
+        error.message = `Duplicate value for field: ${targetLabel}`;
         break;
+      }
 
       // Record not found
       case "P2025":
